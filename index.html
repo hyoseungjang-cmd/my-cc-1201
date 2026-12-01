@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardConcierge Elite v4 — 20종 프리미엄 카드 &amp; CLUB1 200 최적화 마스터</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: Pretendard & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#090D16',
+              900: '#111827',
+              850: '#161E2E',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            gold: {
+              300: '#F3DC9B',
+              400: '#E5C158',
+              500: '#D4AF37',
+              600: '#B59024',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #090D16;
+      color: #F1F5F9;
+      font-feature-settings: "tnum" on, "lnum" on;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090D16; }
+    ::-webkit-scrollbar-thumb { background: #263452; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+    .card-surface {
+      background: linear-gradient(155deg, rgba(22, 30, 46, 0.94) 0%, rgba(17, 24, 39, 0.98) 100%);
+    }
+    .gold-glow {
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2), 0 14px 36px -14px rgba(212, 175, 55, 0.25);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.2s ease-out forwards; }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.4; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .drawer-enter { animation: slideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold-500/30 selection:text-gold-300 overflow-x-hidden pb-24 lg:pb-12">
+
+  <!-- ==================== GLOBAL STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-[#090D16]/95 backdrop-blur-md border-b border-gold-500/20 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row -->
+      <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-300 via-gold-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-900/40 shrink-0">
+            <svg class="w-5 h-5 text-obsidian-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+              <path d="M2 10h20"></path>
+              <path d="M6 15h5"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">CardConcierge Elite v4</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/20 text-gold-300 border border-gold-500/40 tabular-nums">2026.12.01</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">20종 프리미엄 카드 · CLUB1 200 최적화 · 해외 컨시어지</p>
+          </div>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Compact KPI Pill -->
+          <div id="header-kpi-pill" class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-900 border border-slate-800 text-[11px] font-semibold text-slate-300 tabular-nums"></div>
+
+          <!-- Asiana Conversion Toggle -->
+          <button onclick="toggleAsianaMode()" id="header-asiana-btn" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition flex items-center gap-1.5"></button>
+
+          <!-- 1 Mile Valuation Segmented Control -->
+          <div class="flex items-center bg-obsidian-900 p-0.5 rounded-xl border border-slate-800 text-[11px] font-bold">
+            <span class="hidden sm:inline px-2 text-slate-400 font-medium">1마일</span>
+            <div id="header-mile-btns" class="flex items-center gap-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop 5-Tab Bar -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1.5 pb-3 pt-0.5 overflow-x-auto"></nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="app-root" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"></main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#090D16]/95 backdrop-blur-md border-t border-slate-800 px-1 py-1.5 shadow-[0_-6px_24px_rgba(0,0,0,0.65)]">
+    <div id="mobile-nav" class="grid grid-cols-5 gap-1"></div>
+  </nav>
+
+  <!-- ==================== SLIDE-OVER DEEP DRAWER ==================== -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
+    <div id="drawer-panel" class="w-full max-w-xl bg-obsidian-900 border-l border-gold-500/30 h-full flex flex-col shadow-2xl drawer-enter overflow-hidden"></div>
+  </div>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-panel" class="bg-obsidian-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-up"></div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-24 right-4 z-50 space-y-2 pointer-events-none max-w-sm w-[calc(100%-2rem)]"></div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" onchange="handleJsonImport(event)" />
+
+  <script>
+    /**
+     * ============================================================================
+     * CardConcierge Elite v4 — 20종 프리미엄 카드 & CLUB1 200 최적화 마스터
+     * Reference Date: 2026-12-01 (KST) | Storage Key: cardConciergeEliteV4
+     * ============================================================================
+     */
+
+    const STORAGE_KEY = 'cardConciergeEliteV4';
+    const REF_TODAY = '2026-12-01';
+
+    const TABS = [
+      { id: 'recommend', label: '⚡ 상황별 결제 추천', shortLabel: '결제추천' },
+      { id: 'vouchers',  label: '🎁 바우처·CLUB1 최적화', shortLabel: 'CLUB1/바우처' },
+      { id: 'travel',    label: '✈️ 해외·여행·컨시어지', shortLabel: '해외/여행' },
+      { id: 'valet',     label: '🅿️ 호텔 발렛 검색', shortLabel: '호텔발렛' },
+      { id: 'monthly',   label: '✅ 월 실적·마스터북', shortLabel: '실적/20종' },
+    ];
+
+    const SITUATIONS = [
+      { id: 'golf',     label: '골프장',       emoji: '⛳' },
+      { id: 'overseas', label: '해외 결제',    emoji: '✈️' },
+      { id: 'kal',      label: '대한항공/항공권', emoji: '🛫' },
+      { id: 'hotel',    label: '특급호텔',     emoji: '🏨' },
+      { id: 'dining',   label: '다이닝·와인',  emoji: '🍷' },
+      { id: 'shopping', label: '백화점·명품',  emoji: '🛍️' },
+      { id: 'biz',      label: '병원·사업경비', emoji: '🏥' },
+      { id: 'fuel',     label: '주유/충전',    emoji: '⛽' },
+      { id: 'delivery', label: '쿠팡/배달',    emoji: '📦' },
+      { id: 'dutyfree', label: '면세점',       emoji: '💎' },
+      { id: 'daily',    label: '일상 일반',    emoji: '💳' },
+    ];
+    const SITUATION_MAP = Object.fromEntries(SITUATIONS.map(s => [s.id, s]));
+
+    // ==================== CLUB1 200 4대 호텔 멤버십 상세 DB ====================
+    const CLUB1_HOTEL_MEMBERSHIPS = [
+      {
+        id: 'parnas',
+        name: '파르나스호텔 (더파르나스 멤버십)',
+        hotels: '그랜드 인터컨티넨탈 서울 파르나스 · 웨스틴 서울 파르나스 · 파르나스 호텔 제주',
+        marketPrice: '약 85~120만원 상당',
+        benefits: '무료 숙박권 + 레스토랑 이용권 + 상시 F&B 할인 (1~2인 20%, 3~7인 방문 시 1인 무료, 8~19인 2인 무료)',
+        caveat: 'IHG One Rewards / Marriott Bonvoy 포인트 적립 및 타 카드 할인과 중복 불가.'
+      },
+      {
+        id: 'lotte',
+        name: '롯데호텔 (트레비클럽)',
+        hotels: '시그니엘 서울/부산 · 롯데호텔 서울/월드/부산/제주',
+        marketPrice: '시중 CLASSIC/DINING 1.0 연회비 75만원 상당',
+        benefits: '객실 숙박권·식음 바우처 + 전 체인 레스토랑 상시 F&B 할인 및 베이커리 할인',
+        caveat: '성수기·연말 뷔페/객실 사전 예약 필수, 타 제휴 할인 중복 불가.'
+      },
+      {
+        id: 'walkerhill',
+        name: '워커힐호텔 (워커힐 프레스티지 클럽)',
+        hotels: '그랜드 워커힐 서울 · 비스타 워커힐 서울',
+        marketPrice: '약 70~100만원 상당',
+        benefits: '객실 주중 최대 20% / 주말 15% 할인, 레스토랑 최대 33% 할인, 프리미엄 쿠폰, 가족카드 1인 무료 제공',
+        caveat: '워커힐 방문 빈도가 낮으면 쿠폰 소진율이 떨어질 수 있음.'
+      },
+      {
+        id: 'josun',
+        name: '조선호텔앤리조트 (클럽 조선 VIP 골드)',
+        hotels: '조선 팰리스 서울 강남 · 웨스틴 조선 서울/부산 · 그랜드 조선 부산/제주',
+        marketPrice: '약 75~110만원 상당',
+        benefits: '객실/다이닝 금액 바우처 + 조선호텔 전 업장 상시 식음·객실 할인',
+        caveat: '일부 시그니처 다이닝(이타닉 가든 등) 및 성수기 제외 조건 확인 필요.'
+      }
+    ];
+
+    // ==================== NON-STACKABLE CONFLICT CHECKER DB ====================
+    const CONFLICT_ITEMS = [
+      { id: 'club1_upg',    label: 'CLUB1 일등석 승급' },
+      { id: 'club1_1p1',    label: 'CLUB1 동반자 비즈니스 1+1' },
+      { id: 'bev9_1p1',     label: 'KB BeV IX 항공 1+1' },
+      { id: 'bev9_hotel',   label: 'KB BeV IX 해외호텔 100만원 할인' },
+      { id: 'amex_fhr',     label: 'Amex Platinum FHR $200+혜택' },
+      { id: 'hd_voucher',   label: '현대카드 트래블/바우처' },
+      { id: 'parnas_mem',   label: '더파르나스 멤버십 숙박/할인' },
+      { id: 'hotel_tier',   label: 'IHG/Marriott 티어 포인트 적립' },
+      { id: 'kal_50k',      label: '대한항공 the First 5만원 할인권' },
+    ];
+
+    const CONFLICT_RULES = [
+      {
+        pair: ['club1_upg', 'club1_1p1'],
+        reason: 'CLUB1카드 200의 항공 특전(일등석 승급 vs 동반자 비즈니스 1+1)은 연간 택1 또는 동일 항공권 중복 사용이 불가합니다.',
+        workaround: '유럽·미주 장거리 출장은 [CLUB1 일등석 승급]에 쓰고, 동남아·일본 2인 여행은 [KB BeV IX 항공 1+1]으로 분리하세요!'
+      },
+      {
+        pair: ['bev9_1p1', 'bev9_hotel'],
+        reason: 'KB BeV IX 항공 1+1과 해외호텔 100만원 할인은 동일 여정·동일 예약 건에 중복 적용할 수 없습니다.',
+        workaround: '항공권은 [CLUB1 1+1] 또는 [대한항공 the First]로 발권하고, 해외호텔만 [BeV IX 100만원 할인]으로 분리 결제하세요!'
+      },
+      {
+        pair: ['amex_fhr', 'hd_voucher'],
+        reason: 'Amex Platinum FHR/THC 전용 요금은 현대카드 트래블/호텔 바우처 및 타 호텔 멤버십 할인과 동시 중복 불가합니다.',
+        workaround: '호텔 숙박은 [Amex FHR]로 예약해 조식 2인+$100 크레딧을 받고, [현대 바우처]는 올리브영 기프트카드·신라면세점·B&O로 100% 대체 소진하세요!'
+      },
+      {
+        pair: ['parnas_mem', 'hotel_tier'],
+        reason: '더파르나스 멤버십 무료 숙박권 및 F&B 할인 적용 시 IHG One Rewards / Marriott Bonvoy 포인트 적립 및 티어 혜택이 중복 제외됩니다.',
+        workaround: '티어 숙박일수(SN)가 필요할 땐 FHR/공홈 유상 예약으로, 가족 모임 3~7인 식사(1인 무료)에는 더파르나스 멤버십을 단독 사용하세요!'
+      },
+      {
+        pair: ['parnas_mem', 'amex_fhr'],
+        reason: '더파르나스 멤버십 할인과 Amex FHR 전용 요금은 동일 투숙 건에 중복 적용할 수 없습니다.',
+        workaround: '1박 호캉스는 FHR($100 크레딧+조식)로, 별도 다이닝 모임은 더파르나스 멤버십 F&B 할인으로 분리하세요.'
+      },
+      {
+        pair: ['kal_50k', 'club1_1p1'],
+        reason: 'CLUB1 동반자 비즈니스 1+1은 전용 컨시어지(1599-1177) 정상가 발권 조건이므로 대한항공카드 5만원 할인권과 중복 적용 불가합니다.',
+        workaround: '대한항공카드 5만원 할인권은 개인/가족 일반 직판 항공권 발권 시(1매당 1장) 별도로 사용하세요.'
+      },
+      {
+        pair: ['kal_50k', 'bev9_1p1'],
+        reason: 'KB BeV IX 동반자 1+1 발권은 전담 데스크 결제 조건으로 대한항공카드 5만원 할인권과 중복 불가합니다.',
+        workaround: '대한항공카드 5만원 할인권은 한국어 앱 순수 원화 직판 결제 시 단독 적용하세요.'
+      }
+    ];
+
+    // ==================== 38 KOREAN LUXURY HOTELS VALET DB ====================
+    const HOTEL_VALET_DB = [
+      // 서울 강남·서초
+      { id: 'h01', name: '그랜드 인터컨티넨탈 서울 파르나스', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 (CLUB1 조건 충족 시 무료)', topPay: 'c04_kal' },
+      { id: 'h02', name: '웨스틴 서울 파르나스 (구 인터컨 코엑스)', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c04_kal' },
+      { id: 'h03', name: '조선 팰리스 서울 강남', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실 투숙 또는 식음 업장 이용 영수증 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h04', name: '파크 하얏트 서울', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '식음·객실 2만원 이상 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h05', name: 'JW 메리어트 서울 (반포)', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '식음·객실 5만원 이상 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h06', name: '시그니엘 서울 (잠실)', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h07', name: '롯데호텔 월드 (잠실)', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green', 'c12_lady'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c03_bev9' },
+      { id: 'h08', name: '소피텔 앰배서더 서울 (잠실)', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '식음·객실 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h09', name: '안다즈 서울 강남 (압구정)', region: '서울 강남·서초', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '식음·객실 3만원 이상 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h10', name: '오크우드 프리미어 코엑스 센터', region: '서울 강남·서초', cards: ['c01_amex', 'c03_bev9', 'c08_green'], cond: '식음·객실 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      // 서울 강북·여의도
+      { id: 'h11', name: '포시즌스 호텔 서울 (광화문)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '식음·객실 3만원 이상 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h12', name: '서울신라호텔', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h13', name: '웨스틴 조선 서울 (소공동)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green', 'c13_classic_plus'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h14', name: '롯데호텔 서울 (명동)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c03_bev9' },
+      { id: 'h15', name: '그랜드·비스타 워커힐 서울', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c02_club1' },
+      { id: 'h16', name: '반얀트리 클럽 앤 스파 서울', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal', 'c08_green'], cond: '객실·식음·스파 이용 영수증 제시 (3시간 무료)', topPay: 'c04_kal' },
+      { id: 'h17', name: '페어몬트 앰배서더 서울 (여의도)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c04_kal' },
+      { id: 'h18', name: '콘래드 서울 (여의도)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h19', name: '그랜드 하얏트 서울 (남산)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h20', name: '더 플라자 서울 (시청)', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green', 'c12_lady'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h21', name: 'JW 메리어트 동대문 스퀘어 서울', region: '서울 강북·여의도', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '식음·객실 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h22', name: '레스케이프 호텔 (회현)', region: '서울 강북·여의도', cards: ['c01_amex', 'c03_bev9', 'c08_green'], cond: '식음·객실 3만원 이상 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      // 인천·경기
+      { id: 'h23', name: '파라다이스시티 인천 (영종도)', region: '인천·경기', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음·씨메르 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h24', name: '그랜드 하얏트 인천', region: '인천·경기', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h25', name: '인천국제공항 (T1·T2 발렛)', region: '인천·경기', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal', 'c07_hana_gold', 'c08_green'], cond: '발렛 서비스 무료 (주차장 이용료 별도)', topPay: 'c04_kal' },
+      { id: 'h26', name: '쉐라톤 그랜드 인천 (송도)', region: '인천·경기', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h27', name: '인스파이어 엔터테인먼트 리조트', region: '인천·경기', cards: ['c02_club1', 'c01_amex', 'c03_bev9'], cond: '객실·식음 5만원 이상 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      // 부산
+      { id: 'h28', name: '시그니엘 부산 (해운대)', region: '부산', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h29', name: '파크 하얏트 부산 (마린시티)', region: '부산', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c04_kal' },
+      { id: 'h30', name: '파라다이스 호텔 부산', region: '부산', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h31', name: '웨스틴 조선 부산 / 그랜드 조선 부산', region: '부산', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h32', name: '롯데호텔 부산', region: '부산', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c03_bev9' },
+      // 제주·지방
+      { id: 'h33', name: '파르나스 호텔 제주 (중문)', region: '제주·지방', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c04_kal', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c04_kal' },
+      { id: 'h34', name: '해비치 호텔 & 리조트 제주', region: '제주·지방', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음·골프 이용 영수증 (CLUB1 추가 할인)', topPay: 'c02_club1' },
+      { id: 'h35', name: '제주신라호텔 (중문)', region: '제주·지방', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c07_hana_gold', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h36', name: '롯데호텔 제주', region: '제주·지방', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c03_bev9' },
+      { id: 'h37', name: '그랜드 하얏트 제주 (드림타워)', region: '제주·지방', cards: ['c02_club1', 'c01_amex', 'c03_bev9', 'c08_green'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+      { id: 'h38', name: 'JW 메리어트 제주 리조트 & 스파', region: '제주·지방', cards: ['c02_club1', 'c01_amex', 'c03_bev9'], cond: '객실·식음 이용 영수증 제시 (3시간 무료)', topPay: 'c01_amex' },
+    ];
+
+    // ==================== INITIAL 20 CARDS + VOUCHERS + CLUB1 SIMULATOR ====================
+    function createInitialData() {
+      const cards = [
+        {
+          id: 'c01_amex', name: 'American Express The Platinum Card (Ed.2)', issuer: '현대카드',
+          annualFee: 1000000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: 'Ed.2 · 5MR · FHR', unitType: 'mr',
+          baseRule: { perKRW: 1000, units: 1.5, desc: '기본 1,000원당 1.5MR 무제한' },
+          specialRules: {
+            golf:     { perKRW: 1000, units: 5.0, capId: 'cap_amex_5mr', desc: '골프장·연습장 5MR (월 1.5만MR = 300만 통합 한도)' },
+            overseas: { perKRW: 1000, units: 5.0, capId: 'cap_amex_5mr', desc: '해외 결제 5MR (월 300만 통합 한도)' },
+            hotel:    { perKRW: 1000, units: 5.0, capId: 'cap_amex_5mr', desc: '특급호텔 5MR + FHR($100 크레딧·조식 2인)' },
+            shopping: { perKRW: 1000, units: 5.0, capId: 'cap_amex_5mr', desc: '백화점·명품 5MR (월 300만 통합 한도)' },
+            kal:      { perKRW: 1000, units: 5.0, capId: 'cap_amex_5mr', desc: '항공/여행 5MR (월 300만 통합 한도)' },
+            dutyfree: { perKRW: 1000, units: 5.0, capId: 'cap_amex_5mr', desc: '면세점 5MR (월 300만 통합 한도)' },
+          },
+          caps: [{ id: 'cap_amex_5mr', period: 'monthly', label: '해외·호텔·골프·백화점 5MR 통합 한도', maxUnits: 15000, usedUnits: 3000, unitLabel: 'MR', maxSpend: 3000000 }],
+          valetMonthlyLimit: 5, valetUsed: 1,
+          lounge: { program: '센츄리온 / THE LOUNGE', self: '센츄리온 무제한 / 더라운지 연 10회', companion: '센츄리온 동반 2인 무료 / 더라운지 유료', fee: '더라운지 동반 $35 내외', req: '전월 50만' },
+          deep: { exclusions: '세금, 공과금, 상품권, 아파트관리비, 4대보험', bonus: '전년도 3,600만 이상 시 바우처 I 70만원', caveat: 'FHR ↔ 현대 바우처 중복 불가 (바우처는 올리브영/면세점 대체 소진)' }
+        },
+        {
+          id: 'c02_club1', name: 'CLUB1카드 200 (스카이패스)', issuer: '하나카드',
+          annualFee: 2000000, reqAmount: 0, noReq: true, lastMonthMet: true, thisMonthMet: true,
+          tag: 'VVIP 200만 · 무실적(항공승급 5천만)', unitType: 'kal_mile',
+          baseRule: { perKRW: 1500, units: 1.0, desc: '기본 1,500원당 1마일 무제한 (무실적)' },
+          specialRules: {
+            golf:     { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 1,500원당 2M (연 10만M 한도) + 해비치 CC 할인' },
+            overseas: { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 1,500원당 2M (연 7,500만원까지)' },
+            kal:      { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 2M + 일등석 승급 / 동반자 비즈니스 1+1' },
+            hotel:    { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 2M + 특급호텔 발렛' },
+            dining:   { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 2M' },
+            shopping: { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 2M' },
+            dutyfree: { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', extraPct: 5.0, desc: '대한항공 기내면세 10%(연100만) / 신라면세 5~15%+5%캐시백' },
+            daily:    { perKRW: 1500, units: 2.0, capId: 'cap_club1_dm', desc: '더블마일 1,500원당 2M (연 10만M 한도)' },
+          },
+          caps: [{ id: 'cap_club1_dm', period: 'annual', label: 'trendy MILEAGE 더블마일 연간 한도', maxUnits: 100000, usedUnits: 25000, unitLabel: '마일', maxSpend: 75000000 }],
+          valetMonthlyLimit: 10, valetUsed: 1,
+          lounge: { program: 'Priority Pass Digital', self: '본인 무제한 무료', companion: '동반자 유료 (체크인 주의!)', fee: '동반자 인당 $27 청구!', req: '전월 무실적(옵션 연 100만)' },
+          deep: { exclusions: '국세·지방세, 4대보험, 상품권, 아파트관리비, 대학등록금', bonus: 'trendy OPTION 연 3슬롯 (당해년도 100만 이상) + 항공 승급/1+1 (전년도 5천만)', caveat: '컨시어지 1599-1177 / 글로벌 어스파이어 02-6240-3678. 신청 후 옵션 변경 불가.' }
+        },
+        {
+          id: 'c03_bev9', name: 'BEV IX (베브9) 대한항공', issuer: 'KB국민카드',
+          annualFee: 1000000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '동반 3인 라운지 · 월 3만M', unitType: 'kal_mile',
+          baseRule: { perKRW: 1500, units: 1.5, desc: '구간별 1,500원당 1~2.3마일 (월 3만M 한도)' },
+          specialRules: {
+            golf:     { perKRW: 1500, units: 2.0, capId: 'cap_bev9_30k', desc: '구간별 최대 2.3M (월 3만M 한도)' },
+            overseas: { perKRW: 1500, units: 2.0, capId: 'cap_bev9_30k', desc: '해외 최대 2.3M (월 3만M 한도)' },
+            hotel:    { perKRW: 1500, units: 2.0, capId: 'cap_bev9_30k', desc: '롯데호텔 할인 + 최대 2.3M' },
+            kal:      { perKRW: 1500, units: 2.0, capId: 'cap_bev9_30k', desc: '대한항공 동반자 1+1 VIP 쿠폰' },
+            daily:    { perKRW: 1500, units: 1.8, capId: 'cap_bev9_30k', desc: '고액 구간 최대 2.3M (월 3만M 한도)' },
+          },
+          caps: [{ id: 'cap_bev9_30k', period: 'monthly', label: '월간 통합 마일리지 한도', maxUnits: 30000, usedUnits: 6000, unitLabel: '마일', maxSpend: 20000000 }],
+          valetMonthlyLimit: 5, valetUsed: 1,
+          lounge: { program: 'LoungeKey (실물카드)', self: '연 10회 (본인+동반 합산)', companion: '본인 + 동반 3인 무료! (총 4인)', fee: '4인 초과 시 $32', req: '전월 50만' },
+          deep: { exclusions: '국세·지방세, 상품권, 선불카드, 대학등록금', bonus: 'VIP 쿠폰: 항공 1+1 / 해외호텔 100만원 할인 / 씨네드쉐프 1+1', caveat: '항공 1+1 ↔ 해외호텔 100만 할인 동일 여정 중복 불가. 전담 1588-1688.' }
+        },
+        {
+          id: 'c04_kal', name: '대한항공카드 the First (Ed.2 · 2장 통합)', issuer: '현대카드',
+          annualFee: 800000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '실물 2장 통합 · 직판 5M', unitType: 'kal_mile',
+          baseRule: { perKRW: 1000, units: 1.0, desc: '국내외 기본 1,000원당 1마일 무제한' },
+          specialRules: {
+            kal:      { perKRW: 1000, units: 5.0, capId: 'cap_kal_5m', desc: '대한항공 직판 5M (연 5만M = 연 1,000만 한도)' },
+            overseas: { perKRW: 1000, units: 3.0, capId: 'cap_kal_ov', desc: '해외 3M (월 6천M = 월 200만 한도)' },
+            hotel:    { perKRW: 1000, units: 3.0, capId: 'cap_kal_dom', desc: '특급호텔 3M (호텔·백화점·골프 월 200만 통합)' },
+            shopping: { perKRW: 1000, units: 3.0, capId: 'cap_kal_dom', desc: '백화점 3M (월 200만 통합 한도)' },
+            golf:     { perKRW: 1000, units: 3.0, capId: 'cap_kal_dom', desc: '골프장 3M (월 200만 통합 한도)' },
+          },
+          caps: [
+            { id: 'cap_kal_5m', period: 'annual', label: '대한항공 직판 5M 연간 한도', maxUnits: 50000, usedUnits: 10000, unitLabel: '마일', maxSpend: 10000000 },
+            { id: 'cap_kal_ov', period: 'monthly', label: '해외 3M 월간 한도', maxUnits: 6000, usedUnits: 0, unitLabel: '마일', maxSpend: 2000000 },
+            { id: 'cap_kal_dom', period: 'monthly', label: '호텔·백화점·골프 3M 월간 통합 한도', maxUnits: 6000, usedUnits: 1500, unitLabel: '마일', maxSpend: 2000000 },
+          ],
+          valetMonthlyLimit: 10, valetUsed: 2,
+          lounge: { program: 'THE LOUNGE 앱', self: '본인 무제한 무료', companion: '동반자 유료', fee: '동반자 $35 내외', req: '전월 50만' },
+          deep: { exclusions: '세금, 공과금, 상품권, 4대보험', bonus: '연간 보너스 30,000M (연 3,600만) + 국제선 5만원 할인권 × 4장', caveat: '5만원 할인권은 1매당 1장·캐시앤마일즈 중복 불가.' }
+        },
+        {
+          id: 'c05_air15', name: '아시아나 Air 1.5', issuer: '신한카드',
+          annualFee: 45000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '단종 알짜 · 전환비율 연동', unitType: 'oz_mile',
+          baseRule: { perKRW: 1000, units: 1.5, desc: '국내 1,000원당 1.5 아시아나마일 무제한' },
+          specialRules: {
+            overseas: { perKRW: 1000, units: 3.0, capId: 'cap_air15_ov', desc: '해외 3.0M (추가 1.5M은 월 2,000M = 133만 한도)' },
+            daily:    { perKRW: 1000, units: 1.5, desc: '국내 고액결제 1.5M 무제한' },
+            golf:     { perKRW: 1000, units: 1.5, desc: '국내 1.5M 무제한' },
+            dining:   { perKRW: 1000, units: 1.5, desc: '국내 1.5M 무제한' },
+            shopping: { perKRW: 1000, units: 1.5, desc: '국내 1.5M 무제한' },
+          },
+          caps: [{ id: 'cap_air15_ov', period: 'monthly', label: '해외 추가 1.5M 월간 한도', maxUnits: 2000, usedUnits: 0, unitLabel: '마일(추가)', maxSpend: 1333333, isExtraOnly: true, extraUnits: 1.5 }],
+          valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '국세·지방세, 상품권, 기프트카드', bonus: '없음 (무제한 적립 특화)', caveat: '대한항공 통합 전환 시 ×0.82, 10년 별도유지 직접 발권 시 1:1.' }
+        },
+        {
+          id: 'c06_citi_pm', name: '씨티프리미어마일 대한항공', issuer: '씨티카드',
+          annualFee: 120000, reqAmount: 0, noReq: true, lastMonthMet: true, thisMonthMet: true,
+          tag: '무실적 · PP 연 25회', unitType: 'kal_mile',
+          baseRule: { perKRW: 1000, units: 1.0, desc: '무실적 1,000원당 1마일 무제한' },
+          specialRules: { daily: { perKRW: 1000, units: 1.1, desc: '무실적 1M + 연 5천만/1억 보너스' } },
+          caps: [], valetMonthlyLimit: 0, valetUsed: 0,
+          lounge: { program: '실물 PP카드', self: '본인 연 25회 무료', companion: '동반자 유료', fee: '동반자 인당 $32~$35 청구!', req: '무실적' },
+          deep: { exclusions: '국세·지방세, 상품권, 아파트관리비', bonus: '연 300만 실적 시 바우처 1회 + 연 5천만/1억 보너스', caveat: '무실적으로 항상 혜택 ON.' }
+        },
+        {
+          id: 'c07_hana_gold', name: '하나골드클럽멤버스Ⅱ', issuer: '하나카드',
+          annualFee: 130000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: 'PB전용 · 국세 0.8%', unitType: 'kal_mile',
+          baseRule: { perKRW: 1500, units: 2.0, desc: '구간별 1,500원당 1~3M (월 2만M 한도)' },
+          specialRules: {
+            biz:   { pct: 0.8, capId: 'cap_hg_tax', desc: '4대보험·국세 0.8% 적립 (월 5만원 한도)' },
+            daily: { perKRW: 1500, units: 2.5, capId: 'cap_hg_20k', desc: '월 800만 초과 1,500원당 3M (월 2만M 한도)' },
+            hotel: { perKRW: 1500, units: 2.5, capId: 'cap_hg_20k', desc: '특급호텔 발렛 + 구간별 최대 3M' },
+          },
+          caps: [
+            { id: 'cap_hg_20k', period: 'monthly', label: '마일리지 월간 한도', maxUnits: 20000, usedUnits: 4000, unitLabel: '마일', maxSpend: 10000000 },
+            { id: 'cap_hg_tax', period: 'monthly', label: '4대보험·국세 0.8% 월간 한도', maxUnits: 50000, usedUnits: 0, unitLabel: '원', maxSpend: 6250000 },
+          ],
+          valetMonthlyLimit: 5, valetUsed: 0,
+          lounge: { program: 'THE LOUNGE 앱', self: '월 1회 / 연 2회', companion: '동반자 유료', fee: '동반자 유료', req: '전월 50만' },
+          deep: { exclusions: '상품권 (4대보험·국세 적립 가능)', bonus: '연 1회 국내선 동반자 왕복 OR 신세계 10만원', caveat: '하나 PB 전용 카드.' }
+        },
+        {
+          id: 'c08_green', name: 'the Green (Ed.3 · 2장 통합)', issuer: '현대카드',
+          annualFee: 150000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '실물 2장 통합 · 고메 5%', unitType: 'pct',
+          baseRule: { pct: 1.5, desc: '기본 1.5% M포인트' },
+          specialRules: {
+            dining:   { pct: 5.0, capId: 'cap_green_5', desc: '고메(파인다이닝) 5% M포인트 (월 5만P = 100만 한도)' },
+            overseas: { pct: 5.0, capId: 'cap_green_5', desc: '해외 5% M포인트 (월 100만 한도)' },
+            hotel:    { pct: 5.0, capId: 'cap_green_5', desc: '여행·특급호텔 5% M포인트 (월 100만 한도)' },
+            kal:      { pct: 5.0, capId: 'cap_green_5', desc: '항공·여행 5% M포인트 (월 100만 한도)' },
+          },
+          caps: [{ id: 'cap_green_5', period: 'monthly', label: '여행·해외·고메 5% M포인트 한도', maxUnits: 50000, usedUnits: 10000, unitLabel: 'M포인트', maxSpend: 1000000 }],
+          valetMonthlyLimit: 5, valetUsed: 1,
+          lounge: { program: 'THE LOUNGE 앱', self: '월 2회 / 연 10회', companion: '동반자 유료', fee: '동반자 유료', req: '전월 50만' },
+          deep: { exclusions: '세금, 공과금, 상품권, 4대보험', bonus: '연간 10만 M포인트 바우처', caveat: '실물 2장 통합 실적·한도 적용.' }
+        },
+        {
+          id: 'c09_liiv', name: 'KB국민 Liiv Mate', issuer: 'KB국민카드',
+          annualFee: 12000, reqAmount: 300000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '단종 · 해외 2%', unitType: 'pct',
+          baseRule: { pct: 0.7, desc: '기본 0.7% 포인트리' },
+          specialRules: { overseas: { pct: 2.0, desc: '해외 결제 2% 적립' }, dining: { pct: 2.0, desc: '음식점 2% 적립' } },
+          caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '없음', caveat: '단종 알짜 카드.' }
+        },
+        {
+          id: 'c10_biz_id', name: '삼성 BIZ iD BENEFIT', issuer: '삼성카드',
+          annualFee: 30000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '사업경비 1.5%', unitType: 'pct',
+          baseRule: { pct: 0.5, desc: '국내외 0.5% 무제한 할인' },
+          specialRules: { biz: { pct: 1.5, desc: '4대보험·공과금·통신·주유 1.5% 할인' }, fuel: { pct: 1.5, desc: '주유 1.5% 할인' } },
+          caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '국세·지방세, 상품권', bonus: '부가세 환급 지원', caveat: '유효 1장 통합 관리.' }
+        },
+        {
+          id: 'c11_the1_biz', name: 'THE 1 BIZ BY SAMSUNG', issuer: '삼성카드',
+          annualFee: 200000, reqAmount: 500000, noReq: false, lastMonthMet: false, thisMonthMet: false,
+          tag: '기프트 15만 · OFF', unitType: 'pct',
+          baseRule: { pct: 1.0, desc: '빅포인트 1% 적립' },
+          specialRules: { biz: { pct: 1.5, desc: '사업경비·빅포인트 특화' } },
+          caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '연간 기프트 15만원 (신세계 상품권 추천)', caveat: '현재 OFF 상태 — 기프트 회수 필수.' }
+        },
+        {
+          id: 'c12_lady', name: 'The LADY BEST', issuer: '신한카드',
+          annualFee: 200000, reqAmount: 300000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '기프트 15만', unitType: 'pct',
+          baseRule: { pct: 1.0, desc: '기본 1% 적립' },
+          specialRules: { shopping: { pct: 3.0, desc: '백화점·뷰티 특화' }, biz: { pct: 2.0, desc: '병원·웰니스 특화' } },
+          caps: [], valetMonthlyLimit: 3, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '연간 기프트 15만원 (백화점 상품권 추천)', caveat: '호텔 멤버십 할인과 중복 불가.' }
+        },
+        {
+          id: 'c13_classic_plus', name: 'The CLASSIC+ 스카이패스', issuer: '신한카드',
+          annualFee: 120000, reqAmount: 300000, noReq: false, lastMonthMet: false, thisMonthMet: false,
+          tag: '기프트 10만 · OFF', unitType: 'kal_mile',
+          baseRule: { perKRW: 1500, units: 1.0, desc: '스카이패스 1,500원당 1M' },
+          specialRules: { kal: { perKRW: 1500, units: 1.5, desc: '항공 스카이패스 적립' } },
+          caps: [], valetMonthlyLimit: 3, valetUsed: 0,
+          lounge: { program: 'PP / 더라운지', self: '본인 무료', companion: '동반자 유료', fee: '동반자 유료', req: '전월 30만' },
+          deep: { exclusions: '세금, 상품권', bonus: '연간 기프트 10만원', caveat: '상품권 선택 시 연회비 대부분 회수.' }
+        },
+        {
+          id: 'c14_classic_s', name: 'The CLASSIC-S', issuer: '신한카드',
+          annualFee: 105000, reqAmount: 300000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '기프트 8만', unitType: 'pct',
+          baseRule: { pct: 1.0, desc: '기본 1% 포인트' },
+          specialRules: {}, caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '연간 기프트 약 8만원', caveat: '신한 SOL페이에서 상품권 선택.' }
+        },
+        {
+          id: 'c15_skypass_dia', name: 'SKYPASS 다이아몬드(NEW)', issuer: '프리미엄',
+          annualFee: 300000, reqAmount: 500000, noReq: false, lastMonthMet: false, thisMonthMet: false,
+          tag: '바우처 점검 · OFF', unitType: 'kal_mile',
+          baseRule: { perKRW: 1000, units: 1.0, desc: '스카이패스 기본 적립' },
+          specialRules: { kal: { perKRW: 1000, units: 1.5, desc: '프리미엄 스카이패스 적립' } },
+          caps: [], valetMonthlyLimit: 3, valetUsed: 0,
+          lounge: { program: '공항 라운지', self: '본인 무료', companion: '동반자 유료', fee: '동반자 유료', req: '전월 50만' },
+          deep: { exclusions: '세금, 상품권', bonus: '연간 바우처 제공', caveat: '현재 OFF 상태 — 만료일 점검 필요.' }
+        },
+        {
+          id: 'c16_rpm', name: 'RPM Platinum#', issuer: '신한카드',
+          annualFee: 35000, reqAmount: 500000, noReq: false, lastMonthMet: true, thisMonthMet: true,
+          tag: '주유 최강', unitType: 'pct',
+          baseRule: { pct: 1.0, desc: '일반 0.2~2% 적립' },
+          specialRules: { fuel: { pct: 7.5, capId: 'cap_rpm_f', desc: '모든 주유소 리터당 100~150P (월 30만원 한도)' } },
+          caps: [{ id: 'cap_rpm_f', period: 'monthly', label: '주유 특별적립 월간 한도', maxUnits: 22500, usedUnits: 0, unitLabel: 'P', maxSpend: 300000 }],
+          valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '도심 주차장 무료·차량정비', caveat: '주유소 결제 1순위.' }
+        },
+        {
+          id: 'c17_coupang', name: '쿠팡 와우 카드', issuer: 'KB국민카드',
+          annualFee: 20000, reqAmount: 0, noReq: true, lastMonthMet: true, thisMonthMet: true,
+          tag: '무실적 · 쿠팡 4%', unitType: 'pct',
+          baseRule: { pct: 1.2, desc: '기타 국내외 1.2% (월 1.2만 한도)' },
+          specialRules: {
+            delivery: { pct: 4.0, capId: 'cap_cp_4', desc: '쿠팡·쿠팡이츠 4% (월 4만원 한도 = 100만)' },
+            daily:    { pct: 1.2, capId: 'cap_cp_12', desc: '기타 1.2% (월 1.2만원 한도)' },
+          },
+          caps: [
+            { id: 'cap_cp_4', period: 'monthly', label: '쿠팡·이츠 4% 월간 한도', maxUnits: 40000, usedUnits: 8000, unitLabel: '원', maxSpend: 1000000 },
+            { id: 'cap_cp_12', period: 'monthly', label: '기타 가맹점 1.2% 한도', maxUnits: 12000, usedUnits: 0, unitLabel: '원', maxSpend: 1000000 },
+          ],
+          valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '없음', caveat: '무실적 쿠팡 전용 1순위.' }
+        },
+        {
+          id: 'c18_baemin', name: '배민 밥친구', issuer: '신한카드',
+          annualFee: 15000, reqAmount: 200000, noReq: false, lastMonthMet: false, thisMonthMet: false,
+          tag: '배달 특화 · OFF', unitType: 'pct',
+          baseRule: { pct: 0.5, desc: '기본 0.5%' },
+          specialRules: { delivery: { pct: 5.0, desc: '배달의민족 할인/적립 특화' } },
+          caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '없음', caveat: '전월 20만 필요.' }
+        },
+        {
+          id: 'c19_woori', name: '카드의정석2 SUPER', issuer: '우리카드',
+          annualFee: 20000, reqAmount: 400000, noReq: false, lastMonthMet: false, thisMonthMet: false,
+          tag: '연결 확인 · OFF', unitType: 'pct',
+          baseRule: { pct: 1.0, desc: '국내외 기본 할인/적립' },
+          specialRules: {}, caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '없음', caveat: '전월 40만 필요.' }
+        },
+        {
+          id: 'c20_travellog', name: '트래블로그 신용카드', issuer: '하나카드',
+          annualFee: 20000, reqAmount: 0, noReq: true, lastMonthMet: true, thisMonthMet: true,
+          tag: '무실적 · 해외수수료 0', unitType: 'pct',
+          baseRule: { pct: 1.0, desc: '국내외 기본 적립' },
+          specialRules: { overseas: { pct: 3.0, desc: '외화 하나머니 연동 해외수수료 면제·ATM 무료' } },
+          caps: [], valetMonthlyLimit: 0, valetUsed: 0, lounge: null,
+          deep: { exclusions: '세금, 상품권', bonus: '없음', caveat: '무실적 해외 소액·ATM 출금용.' }
+        }
+      ];
+
+      const vouchers = [
+        { id: 'v01', cardId: 'c02_club1', name: 'CLUB1 항공 좌석승급(A노선 1회/B노선 3회) OR 동반자 비즈니스 1+1', value: 1500000, expiryDate: '2026-12-31', difficulty: '높음', phone: '1599-1177', tip: '전년도 5천만 필수. 연내 출발이 어렵다면 내년 상반기 티켓을 12월 안에 미리 발권해 소진하세요!', used: false },
+        { id: 'v02', cardId: 'c01_amex',  name: '현대 아멕스 바우처 I (총 70만원: 20만×3 + 10만×1)', value: 700000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1577-6000', tip: '호텔 대신 올리브영 기프트카드·신라면세점·B&O·메종 마르지엘라로 100% 대체 소진 가능!', used: false },
+        { id: 'v03', cardId: 'c01_amex',  name: 'Amex FHR / THC ($100 크레딧 + 조식 2인 + 룸업글)', value: 250000, expiryDate: '2026-12-31', difficulty: '중간', phone: '1577-6000', tip: '1박 단기 출장·호캉스에도 조식+$100 크레딧 적용 (현대 바우처와 중복 불가).', used: false },
+        { id: 'v04', cardId: 'c01_amex',  name: 'Amex Be My Guest (호텔 레스토랑 6만→3만 / 델리 4만→2만)', value: 150000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1577-6000', tip: '식사 예약이 번거로우면 특급호텔 델리에서 케이크·와인 4만원 결제 후 2만원 할인!', used: false },
+        { id: 'v05', cardId: 'c03_bev9',  name: 'KB BeV IX 대한항공 동반자 1+1 왕복 항공권 (VIP 쿠폰)', value: 800000, expiryDate: '2026-12-31', difficulty: '높음', phone: '1588-1688', tip: '동남아·일본·중국 직항 2인 여행 시 사용 (BeV IX 100만 해외호텔 할인과 중복 불가).', used: false },
+        { id: 'v06', cardId: 'c03_bev9',  name: 'KB BeV IX 라이프샵 해외여행/호텔 100만원 현장할인', value: 1000000, expiryDate: '2026-12-31', difficulty: '중간', phone: '1588-1688', tip: '가족 3인 이상 해외호텔 패키지 예약 시 100만원 즉시 차감.', used: false },
+        { id: 'v07', cardId: 'c03_bev9',  name: 'KB BeV IX 씨네드쉐프 / 공연 동반자 1+1 (최대 15만원)', value: 150000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1588-1688', tip: '항공·호텔보다 훨씬 쓰기 쉬움! 주말 영화/공연 1+1로 빠르게 회수.', used: false },
+        { id: 'v08', cardId: 'c04_kal',   name: '대한항공 the First 국제선 5만원 할인권 × 4장 (총 20만원)', value: 200000, expiryDate: '2026-12-31', difficulty: '중간', phone: '1577-6000', tip: '1매당 1장·한국어 앱 원화 전액 결제 시 본인/가족 티켓에 적용.', used: false },
+        { id: 'v09', cardId: 'c04_kal',   name: '대한항공 the First 연간 보너스 30,000마일', value: 540000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1577-6000', tip: '전년도 3,600만 실적 충족 시 자동 적립 — 스카이패스 입금 확인.', used: false },
+        { id: 'v10', cardId: 'c07_hana_gold', name: '하나골드클럽멤버스Ⅱ 연 1회 바우처 (국내선 동반자 OR 신세계 10만)', value: 100000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1599-4800', tip: '국내선 계획이 없다면 신세계 상품권 10만원으로 즉시 회수!', used: false },
+        { id: 'v11', cardId: 'c08_green', name: '현대 the Green 바우처 (연 10만 M포인트 상당)', value: 100000, expiryDate: '2026-12-31', difficulty: '중간', phone: '1577-6000', tip: '여행·호텔·면세 결제 시 M포인트 바우처 전환.', used: false },
+        { id: 'v12', cardId: 'c06_citi_pm', name: '씨티프리미어마일 연간 바우처 1회 (연 300만 실적 충족)', value: 100000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1566-1000', tip: '이미 실적 충족 상태 — 앱에서 외식/호텔 바우처 신청만 하면 됨.', used: false },
+        { id: 'v13', cardId: 'c12_lady',  name: 'The LADY BEST 연간 기프트 15만원', value: 150000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1544-7000', tip: '백화점 상품권 15만원 선택 시 충돌 없이 100% 현금처럼 회수.', used: false },
+        { id: 'v14', cardId: 'c11_the1_biz', name: 'THE 1 BIZ 연간 기프트 15만원 (신세계 상품권 등)', value: 150000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1588-8700', tip: '현재 OFF 상태이나 연회비 20만 회수를 위해 신세계 상품권 15만원 수령 필수.', used: false },
+        { id: 'v15', cardId: 'c13_classic_plus', name: 'The CLASSIC+ 연간 기프트 10만원', value: 100000, expiryDate: '2026-12-31', difficulty: '쉬움', phone: '1544-7000', tip: '상품권 10만원 선택 권장.', used: false },
+        { id: 'v16', cardId: 'c15_skypass_dia', name: 'SKYPASS 다이아몬드(NEW) 연간 바우처', value: 200000, expiryDate: '2026-12-31', difficulty: '중간', phone: '1588-1688', tip: '발급사 앱에서 상품권 옵션 우선 확인.', used: false },
+      ];
+
+      // CLUB1 200 Optimizer State
+      const club1Sim = {
+        annualSpend: 75000000,   // 1,000만 ~ 1억
+        golf4p: 'hard',          // 'possible' | 'hard'
+        favHotel: 'parnas',      // 'parnas' | 'lotte' | 'walkerhill' | 'josun' | 'none'
+        overseas2n: 'uncertain', // 'sure' | 'uncertain'
+        priority: 'balanced',    // 'certainty' | 'balanced' | 'maxvalue'
+        slot3Locked: null,       // null | 'hotel' | 'golf' | 'global' | 'wine'
+        slot2Redeemed: false,
+        activeHotelSubtab: 'parnas',
+        showHotelCompare: true,
+      };
+
+      return { cards, vouchers, club1Sim, mileValue: 18, mrValue: 11, asianaConvertMode: true };
+    }
+
+    // ==================== GLOBAL STATE ====================
+    let state = {
+      ...createInitialData(),
+      activeTab: 'vouchers', // DEFAULT ACTIVE TAB: Tab 2 (🎁 바우처·CLUB1 최적화)
+      // Tab 1
+      sitId: 'golf',
+      estSpend: 1500000,
+      recSearch: '',
+      showInactiveRec: false,
+      // Tab 2
+      selectedConflicts: ['club1_upg', 'club1_1p1'],
+      voucherFilter: 'all',
+      voucherCardFilter: 'all',
+      // Tab 3
+      trParty: 5,
+      trDest: 'europe',
+      trClass: 'prestige', // economy | prestige | first
+      trAirport: 'icn_t2',
+      trStay: '2plus',
+      // Tab 4
+      valetSearch: '',
+      valetRegion: '전체',
+      // Tab 5
+      masterSearch: '',
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.cards) && Array.isArray(p.vouchers)) {
+            state.cards = p.cards;
+            state.vouchers = p.vouchers;
+            if (p.club1Sim) state.club1Sim = { ...createInitialData().club1Sim, ...p.club1Sim };
+            if (p.mileValue) state.mileValue = Number(p.mileValue);
+            if (typeof p.asianaConvertMode === 'boolean') state.asianaConvertMode = p.asianaConvertMode;
+            return;
+          }
+        }
+      } catch (e) { console.error(e); }
+      Object.assign(state, createInitialData());
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cards: state.cards,
+          vouchers: state.vouchers,
+          club1Sim: state.club1Sim,
+          mileValue: state.mileValue,
+          asianaConvertMode: state.asianaConvertMode,
+        }));
+      } catch (e) { console.error(e); }
+    }
+
+    // ==================== HELPERS ====================
+    const fmtKRW = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
+    const fmtMan = n => {
+      const v = Math.round(Number(n) || 0);
+      if (v >= 10000) {
+        const m = v / 10000;
+        return (Number.isInteger(m) ? m.toLocaleString('ko-KR') : m.toFixed(1)) + '만';
+      }
+      return v.toLocaleString('ko-KR') + '원';
+    };
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const getCard = id => state.cards.find(c => c.id === id);
+    const isCardOn = c => Boolean(c && (c.noReq || c.lastMonthMet));
+
+    function getDDay(exp) {
+      if (!exp) return 999;
+      const t = REF_TODAY.split('-').map(Number);
+      const e = exp.split('-').map(Number);
+      return Math.round((Date.UTC(e[0], e[1]-1, e[2]) - Date.UTC(t[0], t[1]-1, t[2])) / 86400000);
+    }
+
+    function copyText(text, label = '복사됨') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`${label}: ${text}`, 'success');
+      } catch (e) { showToast('복사 실패', 'error'); }
+    }
+
+    // ==================== CLUB1 200 DYNAMIC SCORING ENGINE ====================
+    function computeClub1Options() {
+      const sim = state.club1Sim;
+      const extraMiles = Math.min(50000, Math.floor((sim.annualSpend / 1500)));
+      const mileageKRW = extraMiles * state.mileValue;
+
+      // Weighting by priority
+      const wProb = sim.priority === 'certainty' ? 0.72 : sim.priority === 'maxvalue' ? 0.25 : 0.50;
+      const wVal = 1 - wProb;
+
+      const makeScore = (estVal, prob) => {
+        const valNorm = Math.min(100, (estVal / 1150000) * 100);
+        return Math.round(valNorm * wVal + prob * wProb);
+      };
+
+      const slot1 = {
+        id: 'mileage', code: '01', name: 'trendy MILEAGE (더블마일리지)', lockedSlot: 1,
+        estVal: mileageKRW, prob: 100, diff: '★☆☆☆☆ (자동 적립)',
+        score: 98,
+        summary: `대한항공 1,500원당 +1M 추가 (연 10만M 합산 한도). 연 ${fmtMan(sim.annualSpend)}원 사용 시 추가 ${extraMiles.toLocaleString()}M = ${fmtKRW(mileageKRW)}`,
+        pros: '별도 예약 없이 자동 적립 · 연 7,500만원 사용 시 추가 5만마일 풀적립',
+        cons: '연 7,500만원 초과분은 기본 1M만 적립'
+      };
+
+      const slot2 = {
+        id: 'smart', code: '02', name: 'trendy SMART (스마트폰 / 뱅드라이버)', lockedSlot: 2,
+        estVal: 1500000, prob: 100, diff: '★☆☆☆☆ (현금성 최상)',
+        score: 100,
+        summary: '하나카드 지정 최신 스마트폰 약 150만원 지원 또는 고반발 뱅드라이버 택1 (가족카드 불가)',
+        pros: '액면가·현금성 압도적 1위 (연회비 200만 중 150만 즉시 회수)',
+        cons: '가족카드 선택 불가 · 신청 후 변경 불가'
+      };
+
+      // Remaining 4 candidates for Slot 3
+      const hotelProb = sim.favHotel === 'none' ? 35 : 85;
+      const hotelVal = sim.favHotel === 'parnas' ? 950000 : sim.favHotel === 'josun' ? 900000 : sim.favHotel === 'walkerhill' ? 850000 : sim.favHotel === 'lotte' ? 750000 : 650000;
+
+      const golfProb = sim.golf4p === 'possible' ? 85 : 40;
+      const golfVal = sim.golf4p === 'possible' ? 1050000 : 750000;
+
+      const globalProb = sim.overseas2n === 'sure' ? 80 : 30;
+      const globalVal = 700000;
+
+      const wineProb = 100;
+      const wineVal = 550000;
+
+      const candidates = [
+        {
+          id: 'hotel', code: '06', name: 'trendy HOTEL (특급호텔 멤버십 4종 택1)',
+          estVal: hotelVal, prob: hotelProb, diff: '★★★☆☆ (상시 F&B 할인)',
+          score: makeScore(hotelVal, hotelProb),
+          summary: '파르나스·롯데(트레비)·워커힐·조선 VIP 중 택1 (시중 가입비 약 65~120만원 상당)',
+          pros: '숙박권 외에 상시 F&B 할인(파르나스 3~7인 1인 무료 등)으로 회수율 높음',
+          cons: 'IHG/Marriott 티어 포인트 및 타 카드 할인과 중복 불가'
+        },
+        {
+          id: 'golf', code: '05', name: 'trendy GOLF (더헤븐 4인 그린피 OR 리조트 숙박)',
+          estVal: golfVal, prob: golfProb, diff: '★★★★☆ (일정 예약 필수)',
+          score: makeScore(golfVal, golfProb),
+          summary: '더헤븐 CC 18홀 4인 그린피(약 85~115만) 또는 해비치 제주/더헤븐 숙박 패키지(약 70~90만)',
+          pros: '4인 라운딩 성사 시 Slot 3 후보 중 액면가 1위',
+          cons: '바쁜 일정으로 주말 부킹을 못 맞추면 연말 소멸 리스크 높음'
+        },
+        {
+          id: 'global', code: '03', name: 'trendy GLOBAL (해외호텔 2박 시 1박 무료)',
+          estVal: globalVal, prob: globalProb, diff: '★★★★☆ (컨시어지 사전예약)',
+          score: makeScore(globalVal, globalProb),
+          summary: '해외 5성급 호텔 2박 이상 시 1박 무료 (1박당 USD 500 한도 ≒ 약 68~72만원)',
+          pros: '해외 출장/여행 2박 이상 일정이 확실하면 즉시 70만원 절감',
+          cons: '컨시어지 사전 예약 필수 · 2박 이상 조건 · FHR/호텔 티어 중복 불가'
+        },
+        {
+          id: 'wine', code: '04', name: 'trendy WINE (고급 와인 세트)',
+          estVal: wineVal, prob: wineProb, diff: '★☆☆☆☆ (귀찮음 제로 · 100% 회수)',
+          score: makeScore(wineVal, wineProb),
+          summary: '고급 와인 세트 제공 (약 50~60만원 상당) · 전화 신청만으로 배송/수령',
+          pros: '일정·예약 스트레스 0%! 바빠도 100% 확실하게 회수 보장',
+          cons: '액면가는 호텔·골프 대비 낮으며 카드사 지정 와인 구성'
+        }
+      ].sort((a, b) => b.score - a.score);
+
+      const locked3 = candidates.find(c => c.id === sim.slot3Locked) || candidates[0];
+      const totalClub1Recovery = slot1.estVal + slot2.estVal + locked3.estVal;
+      const club1NetProfit = totalClub1Recovery - 2000000;
+      const club1RoiPct = (totalClub1Recovery / 2000000) * 100;
+
+      return { slot1, slot2, candidates, locked3, totalClub1Recovery, club1NetProfit, club1RoiPct };
+    }
+
+    // ==================== SPILLOVER CALCULATION ENGINE ====================
+    function getUnitKRW(unitType) {
+      if (unitType === 'kal_mile') return state.mileValue;
+      if (unitType === 'oz_mile') return state.mileValue * (state.asianaConvertMode ? 0.82 : 1.0);
+      if (unitType === 'mr') return state.mrValue;
+      return 1;
+    }
+
+    function calcSpillover(card, sitId, spendKRW) {
+      const amt = Math.max(0, Number(spendKRW) || 0);
+      const sp = card.specialRules && card.specialRules[sitId];
+      const base = card.baseRule;
+      const rule = sp || base;
+      if (!rule) return null;
+
+      let rewardKRW = 0;
+      let splitText = '';
+      let capPct = 0;
+      let capWarning = null;
+      const isPct = rule.pct !== undefined || card.unitType === 'pct';
+
+      if (isPct) {
+        const spPct = Number(rule.pct ?? base.pct ?? 0);
+        const basePct = Number(base.pct ?? 0);
+        const cap = rule.capId ? (card.caps || []).find(x => x.id === rule.capId) : null;
+        if (cap) {
+          const rem = Math.max(0, cap.maxUnits - cap.usedUnits);
+          capPct = Math.min(100, Math.round((cap.usedUnits / cap.maxUnits) * 100));
+          const raw = amt * (spPct / 100);
+          if (raw > rem) {
+            const withinSpend = spPct > 0 ? rem / (spPct / 100) : 0;
+            const overSpend = Math.max(0, amt - withinSpend);
+            rewardKRW = rem + overSpend * (basePct / 100);
+            splitText = `한도 내 ${fmtMan(withinSpend)}×${spPct}% + 초과 ${fmtMan(overSpend)}×${basePct}%`;
+            capWarning = `${cap.period === 'annual' ? '연간' : '월간'} 한도 초과 (잔여 ${fmtKRW(rem)})`;
+          } else {
+            rewardKRW = raw;
+            splitText = `${fmtMan(amt)} × ${spPct}% (잔여 한도 내)`;
+          }
+        } else {
+          rewardKRW = amt * (spPct / 100);
+          splitText = `${fmtMan(amt)} × ${spPct}%`;
+        }
+      } else {
+        const unitKRW = getUnitKRW(card.unitType);
+        const perKRW = Number(rule.perKRW || 1000);
+        const spU = Number(rule.units || 0);
+        const basePer = Number(base.perKRW || 1000);
+        const baseU = Number(base.units || 0);
+        const cap = rule.capId ? (card.caps || []).find(x => x.id === rule.capId) : null;
+        const uName = card.unitType === 'mr' ? 'MR' : 'M';
+
+        if (cap) {
+          const rem = Math.max(0, cap.maxUnits - cap.usedUnits);
+          capPct = Math.min(100, Math.round((cap.usedUnits / cap.maxUnits) * 100));
+          if (cap.isExtraOnly) {
+            const baseE = (amt / basePer) * baseU;
+            const rawEx = (amt / perKRW) * (cap.extraUnits || 1.5);
+            const actEx = Math.min(rem, rawEx);
+            rewardKRW = (baseE + actEx) * unitKRW;
+            if (rawEx > rem) {
+              const withinS = (rem / (cap.extraUnits || 1.5)) * perKRW;
+              const overS = Math.max(0, amt - withinS);
+              splitText = `한도 내 ${fmtMan(withinS)}×${spU}${uName} + 초과 ${fmtMan(overS)}×${baseU}${uName}`;
+              capWarning = `월 해외 추가 한도 초과 (잔여 ${rem.toLocaleString()}M)`;
+            } else {
+              splitText = `${fmtMan(amt)} × ${spU}${uName}/${perKRW}원`;
+            }
+          } else {
+            const rawU = (amt / perKRW) * spU;
+            if (rawU > rem) {
+              const withinS = spU > 0 ? (rem / spU) * perKRW : 0;
+              const overS = Math.max(0, amt - withinS);
+              const overU = (overS / basePer) * baseU;
+              rewardKRW = (rem + overU) * unitKRW;
+              splitText = `한도 내 ${fmtMan(withinS)}×${spU}${uName} + 초과 ${fmtMan(overS)}×${baseU}${uName}`;
+              capWarning = `${cap.period === 'annual' ? '연간' : '월간'} 한도 초과 (잔여 ${rem.toLocaleString()}${uName})`;
+            } else {
+              rewardKRW = rawU * unitKRW;
+              splitText = `${fmtMan(amt)} × ${spU}${uName}/${perKRW}원`;
+            }
+          }
+        } else {
+          rewardKRW = (amt / perKRW) * spU * unitKRW;
+          splitText = `${fmtMan(amt)} × ${spU}${uName}/${perKRW}원 (무제한)`;
+        }
+        if (rule.extraPct) rewardKRW += amt * (Number(rule.extraPct) / 100);
+      }
+
+      const effPct = amt > 0 ? (rewardKRW / amt) * 100 : 0;
+      return { card, desc: rule.desc, rewardKRW, effPct, splitText, capPct, capWarning };
+    }
+
+    // ==================== HEADER & NAV ====================
+    function toggleAsianaMode() {
+      state.asianaConvertMode = !state.asianaConvertMode;
+      saveState();
+      renderAll();
+      showToast(state.asianaConvertMode ? '아시아나 전환 ×0.82 (공정위 확정) 적용' : '아시아나 별도유지 1:1 (10년 유예) 적용', 'info');
+    }
+
+    function setMileValue(v) {
+      state.mileValue = v;
+      saveState();
+      renderAll();
+      showToast(`1마일 환산가치 ${v}원 적용 (CLUB1 더블마일 및 전체 순위 재계산)`, 'info');
+    }
+
+    function switchTab(id) {
+      state.activeTab = id;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHeader() {
+      const onCnt = state.cards.filter(isCardOn).length;
+      const unclaimedVal = state.vouchers.filter(v => !v.used).reduce((s, v) => s + v.value, 0);
+      const c1 = computeClub1Options();
+
+      document.getElementById('header-kpi-pill').innerHTML = `
+        <span>활성 <strong class="text-emerald-400">${onCnt}/20</strong></span>
+        <span class="text-slate-700">|</span>
+        <span>미사용 바우처 <strong class="text-gold-300">${fmtMan(unclaimedVal)}</strong></span>
+        <span class="text-slate-700">|</span>
+        <span>CLUB1 ROI <strong class="text-emerald-400">${c1.club1RoiPct.toFixed(0)}%</strong></span>
+      `;
+
+      const ozBtn = document.getElementById('header-asiana-btn');
+      if (state.asianaConvertMode) {
+        ozBtn.className = 'px-2.5 py-1.5 rounded-xl border border-gold-500/50 bg-gold-500/15 text-gold-300 text-[11px] font-bold transition flex items-center gap-1.5';
+        ozBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span><span>아시아나 전환 ×0.82</span>`;
+      } else {
+        ozBtn.className = 'px-2.5 py-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 text-[11px] font-bold transition flex items-center gap-1.5';
+        ozBtn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>별도유지 1:1</span>`;
+      }
+
+      document.getElementById('header-mile-btns').innerHTML = [15, 18, 20, 25].map(v => `
+        <button onclick="setMileValue(${v})" class="px-2 py-1 rounded-lg transition ${state.mileValue === v ? 'bg-gold-500 text-obsidian-950 font-extrabold' : 'text-slate-400 hover:text-white'}">${v}원</button>
+      `).join('');
+
+      document.getElementById('desktop-nav').innerHTML = TABS.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+            active
+              ? 'bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 text-obsidian-950 shadow'
+              : 'text-slate-300 hover:text-white hover:bg-obsidian-800'
+          }">${t.label}</button>
+        `;
+      }).join('');
+
+      document.getElementById('mobile-nav').innerHTML = TABS.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')" class="py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center transition ${
+            active ? 'bg-gold-500/20 text-gold-300' : 'text-slate-400 hover:text-slate-200'
+          }">
+            <span class="text-sm leading-none">${t.label.split(' ')[0]}</span>
+            <span class="mt-1 leading-none truncate max-w-full">${t.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      const root = document.getElementById('app-root');
+      if (state.activeTab === 'vouchers') root.innerHTML = renderVouchersTab();
+      else if (state.activeTab === 'recommend') root.innerHTML = renderRecommendTab();
+      else if (state.activeTab === 'travel') root.innerHTML = renderTravelTab();
+      else if (state.activeTab === 'valet') root.innerHTML = renderValetTab();
+      else if (state.activeTab === 'monthly') root.innerHTML = renderMonthlyTab();
+    }
+
+    // ==================== TAB 2 (DEFAULT): 🎁 바우처·CLUB1 최적화 ====================
+    function setClub1Field(field, val) {
+      state.club1Sim[field] = val;
+      saveState();
+      renderAll();
+    }
+
+    function lockClub1Slot3(optId) {
+      state.club1Sim.slot3Locked = optId;
+      saveState();
+      renderAll();
+      showToast('CLUB1 200 Slot 3 선택이 저장되어 연회비 회수율에 반영되었습니다!', 'success');
+    }
+
+    function renderVouchersTab() {
+      const sim = state.club1Sim;
+      const c1 = computeClub1Options();
+      const totalFees = state.cards.reduce((s, c) => s + (Number(c.annualFee) || 0), 0);
+      const usedV = state.vouchers.filter(v => v.used).reduce((s, v) => s + v.value, 0) + (sim.slot2Redeemed ? 1500000 : 0);
+      const unusedV = state.vouchers.filter(v => !v.used).reduce((s, v) => s + v.value, 0) + (sim.slot2Redeemed ? 0 : 1500000);
+      const overallRoi = totalFees > 0 ? (usedV / totalFees) * 100 : 0;
+
+      const selConf = state.selectedConflicts;
+      const detectedConflicts = CONFLICT_RULES.filter(r => r.pair.every(id => selConf.includes(id)));
+
+      const filteredVouchers = state.vouchers.filter(v => {
+        if (state.voucherCardFilter !== 'all' && v.cardId !== state.voucherCardFilter) return false;
+        if (state.voucherFilter === 'unused') return !v.used;
+        if (state.voucherFilter === 'urgent') return !v.used && getDDay(v.expiryDate) <= 30;
+        if (state.voucherFilter === 'used') return v.used;
+        return true;
+      });
+
+      const loungeCards = state.cards.filter(c => c.lounge);
+
+      return `
+        <div class="space-y-8 animate-fade-up">
+
+          <!-- ==================== SECTION A: CLUB1 200 trendy OPTION SIMULATOR ==================== -->
+          <section class="card-surface rounded-3xl border border-gold-500/40 shadow-2xl p-5 sm:p-7 space-y-6">
+            <!-- Header & Official Rules Banner -->
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-[11px] font-bold">
+                  💎 하나카드 CLUB1 200 공식 약관 기반 최적화
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2">CLUB1카드 200 <span class="text-gold-400">trendy OPTION</span> 가성비 최적화 시뮬레이터</h1>
+                <p class="text-xs text-slate-400 mt-1">연회비 200만원(가족 50만원) · 본인 연 3개 선택(가족은 SMART 제외 1개) · 당해년도 100만원 이상 사용 시 제공 · 소급/변경/중복 불가</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="copyText('1599-1177', 'CLUB1 컨시어지 번호 복사')" class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 text-xs font-bold transition">
+                  📞 컨시어지 1599-1177 (평일 09~18시)
+                </button>
+              </div>
+            </div>
+
+            <!-- Current 3-Slot Status Bar + CLUB1 ROI -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <!-- Slot 1 -->
+              <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-emerald-500/35">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Slot 1 · 확정</span>
+                  <span class="text-xs font-extrabold text-gold-300 tabular-nums">+${fmtKRW(c1.slot1.estVal)}</span>
+                </div>
+                <div class="text-sm font-extrabold text-white mt-2">01. trendy MILEAGE</div>
+                <div class="text-[11px] text-slate-400 mt-1">대한항공 1,500원당 2M (연 10만M 한도)</div>
+              </div>
+
+              <!-- Slot 2 -->
+              <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-emerald-500/35 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Slot 2 · 확정</span>
+                    <span class="text-xs font-extrabold text-gold-300 tabular-nums">+150만원</span>
+                  </div>
+                  <div class="text-sm font-extrabold text-white mt-2">02. trendy SMART</div>
+                  <div class="text-[11px] text-slate-400 mt-1">최신 스마트폰 150만 지원 / 뱅드라이버</div>
+                </div>
+                <label class="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold cursor-pointer ${sim.slot2Redeemed ? 'text-emerald-400' : 'text-slate-400'}">
+                  <input type="checkbox" ${sim.slot2Redeemed ? 'checked' : ''} onchange="setClub1Field('slot2Redeemed', this.checked)" class="w-3.5 h-3.5 accent-emerald-500" />
+                  <span>${sim.slot2Redeemed ? '수령 완료' : '수령 완료 체크'}</span>
+                </label>
+              </div>
+
+              <!-- Slot 3 -->
+              <div class="p-4 rounded-2xl bg-obsidian-950/90 border ${sim.slot3Locked ? 'border-gold-400' : 'border-rose-500/50'}">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sim.slot3Locked ? 'bg-gold-500/20 text-gold-300' : 'bg-rose-500/20 text-rose-300'}">${sim.slot3Locked ? 'Slot 3 · 선택됨' : 'Slot 3 · 미선택 (추천 #1)'}</span>
+                  <span class="text-xs font-extrabold text-gold-300 tabular-nums">+${fmtKRW(c1.locked3.estVal)}</span>
+                </div>
+                <div class="text-sm font-extrabold text-white mt-2 truncate">${esc(c1.locked3.name)}</div>
+                <div class="text-[11px] text-slate-400 mt-1">실수령 확률 ${c1.locked3.prob}% · 가성비 ${c1.locked3.score}점</div>
+              </div>
+
+              <!-- CLUB1 Net Profit / ROI -->
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-950/60 to-obsidian-950 border border-emerald-500/40 tabular-nums">
+                <div class="text-[11px] font-bold text-emerald-300">CLUB1 200 예상 총 회수액</div>
+                <div class="text-xl font-extrabold text-white mt-1">${fmtKRW(c1.totalClub1Recovery)}</div>
+                <div class="text-xs font-bold mt-1 ${c1.club1NetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                  연회비 대비 순수익 ${c1.club1NetProfit >= 0 ? '+' : ''}${fmtKRW(c1.club1NetProfit)} (${c1.club1RoiPct.toFixed(0)}%)
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Lifestyle Scoring Calculator -->
+            <div class="p-5 rounded-2xl bg-obsidian-950/85 border border-slate-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-extrabold text-gold-300">🎛️ 내 라이프스타일 기반 Slot 3 가성비 계산기</h2>
+                <span class="text-[11px] text-slate-400">조건 변경 시 아래 4개 후보 순위가 실시간 재계산됩니다</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                <!-- 1. Annual Spend Slider -->
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-slate-800 space-y-2">
+                  <div class="flex justify-between font-bold">
+                    <span class="text-slate-300">1. CLUB1 연간 예상 사용액</span>
+                    <span class="text-gold-300 tabular-nums">${fmtMan(sim.annualSpend)}원</span>
+                  </div>
+                  <input type="range" min="10000000" max="100000000" step="5000000" value="${sim.annualSpend}" oninput="setClub1Field('annualSpend', Number(this.value))" class="w-full accent-gold-500 cursor-pointer" />
+                  <div class="flex justify-between text-[10px] text-slate-500"><span>1,000만</span><span>7,500만(풀적립)</span><span>1억</span></div>
+                </div>
+
+                <!-- 2. Golf 4p -->
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-slate-800 space-y-2">
+                  <div class="font-bold text-slate-300">2. 국내 4인 골프 라운딩 (더헤븐 CC)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="setClub1Field('golf4p','possible')" class="py-1.5 rounded-lg border font-bold transition ${sim.golf4p === 'possible' ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-400 border-slate-700'}">가능 (일정 OK)</button>
+                    <button onclick="setClub1Field('golf4p','hard')" class="py-1.5 rounded-lg border font-bold transition ${sim.golf4p === 'hard' ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-400 border-slate-700'}">일정 맞추기 어려움</button>
+                  </div>
+                </div>
+
+                <!-- 3. Favorite Domestic Hotel -->
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-slate-800 space-y-2">
+                  <div class="font-bold text-slate-300">3. 자주 가는 국내 특급호텔</div>
+                  <select onchange="setClub1Field('favHotel', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian-950 border border-slate-700 text-white font-bold outline-none">
+                    <option value="parnas" ${sim.favHotel === 'parnas' ? 'selected' : ''}>파르나스 (인터컨·웨스틴·제주)</option>
+                    <option value="lotte" ${sim.favHotel === 'lotte' ? 'selected' : ''}>롯데호텔 (시그니엘·트레비)</option>
+                    <option value="walkerhill" ${sim.favHotel === 'walkerhill' ? 'selected' : ''}>워커힐 (그랜드·비스타)</option>
+                    <option value="josun" ${sim.favHotel === 'josun' ? 'selected' : ''}>조선호텔 (조선팰리스·웨스틴)</option>
+                    <option value="none" ${sim.favHotel === 'none' ? 'selected' : ''}>국내 호텔 잘 안 감</option>
+                  </select>
+                </div>
+
+                <!-- 4. Overseas 2+ Nights -->
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-slate-800 space-y-2">
+                  <div class="font-bold text-slate-300">4. 해외 $400~$500급 2박 이상 일정</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="setClub1Field('overseas2n','sure')" class="py-1.5 rounded-lg border font-bold transition ${sim.overseas2n === 'sure' ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-400 border-slate-700'}">확실함</button>
+                    <button onclick="setClub1Field('overseas2n','uncertain')" class="py-1.5 rounded-lg border font-bold transition ${sim.overseas2n === 'uncertain' ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-400 border-slate-700'}">1박 위주 / 불확실</button>
+                  </div>
+                </div>
+
+                <!-- 5. Priority Style -->
+                <div class="p-3.5 rounded-xl bg-obsidian-900 border border-slate-800 space-y-2 md:col-span-2">
+                  <div class="font-bold text-slate-300">5. 나의 우선순위 성향</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[
+                      { id: 'certainty', l: '실수령 확률(귀찮음 제로) 최우선' },
+                      { id: 'balanced',  l: '균형형 (가성비 + 편의성)' },
+                      { id: 'maxvalue',  l: '최대 액면가 (할인폭 극대화)' },
+                    ].map(p => `
+                      <button onclick="setClub1Field('priority','${p.id}')" class="py-1.5 px-2 rounded-lg border font-bold text-[11px] transition ${sim.priority === p.id ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-400 border-slate-700'}">${p.l}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Ranked Slot 3 Candidates (#1 ~ #4) -->
+            <div class="space-y-3">
+              <h3 class="text-sm font-extrabold text-white">🏆 Slot 3 후보 4종 실시간 가성비 순위 (클릭하여 Slot 3 확정)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${c1.candidates.map((opt, idx) => {
+                  const rank = idx + 1;
+                  const isLocked = sim.slot3Locked === opt.id;
+                  const isTop = rank === 1;
+                  return `
+                    <div class="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3 transition ${
+                      isLocked ? 'bg-gold-500/10 border-gold-400 ring-1 ring-gold-400/50'
+                      : isTop ? 'bg-obsidian-950/90 gold-glow'
+                      : 'bg-obsidian-950/80 border-slate-800'
+                    }">
+                      <div class="space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${isTop ? 'bg-gold-500 text-obsidian-950' : 'bg-obsidian-800 text-slate-300'}">#${rank}</span>
+                            <span class="text-sm font-extrabold text-white">${opt.code}. ${esc(opt.name)}</span>
+                          </div>
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 tabular-nums shrink-0">${opt.score}점</span>
+                        </div>
+                        <p class="text-xs text-slate-300">${esc(opt.summary)}</p>
+                        <div class="flex flex-wrap gap-2 text-[11px] tabular-nums">
+                          <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-gold-300 font-bold">추정가치 ${fmtKRW(opt.estVal)}</span>
+                          <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-sky-300 font-bold">실수령 확률 ${opt.prob}%</span>
+                          <span class="px-2 py-0.5 rounded bg-obsidian-900 border border-slate-700 text-slate-300">${opt.diff}</span>
+                        </div>
+                        <div class="text-[11px] text-emerald-300/90">✓ ${esc(opt.pros)}</div>
+                        <div class="text-[11px] text-rose-300/80">• ${esc(opt.cons)}</div>
+                      </div>
+                      <button onclick="lockClub1Slot3('${opt.id}')" class="w-full py-2 rounded-xl text-xs font-extrabold transition ${
+                        isLocked ? 'bg-emerald-500 text-obsidian-950' : 'bg-obsidian-800 hover:bg-gold-500 hover:text-obsidian-950 text-gold-300 border border-gold-500/30'
+                      }">${isLocked ? '✓ Slot 3로 확정됨' : '이 옵션을 Slot 3로 선택'}</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 4대 호텔 멤버십 상세 비교 서브탭 -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-obsidian-950/90 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-gold-300">🏨 trendy HOTEL (06번) 4대 특급호텔 멤버십 상세 비교</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${CLUB1_HOTEL_MEMBERSHIPS.map(m => `
+                    <button onclick="setClub1Field('activeHotelSubtab','${m.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                      sim.activeHotelSubtab === m.id ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-900 text-slate-300 border-slate-700'
+                    }">${m.name.split(' ')[0]}</button>
+                  `).join('')}
+                </div>
+              </div>
+              ${(() => {
+                const m = CLUB1_HOTEL_MEMBERSHIPS.find(x => x.id === sim.activeHotelSubtab) || CLUB1_HOTEL_MEMBERSHIPS[0];
+                return `
+                  <div class="p-4 rounded-xl bg-obsidian-900 border border-slate-800 space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-sm font-extrabold text-white">${esc(m.name)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 font-bold">${esc(m.marketPrice)}</span>
+                    </div>
+                    <div class="text-sky-300 font-semibold">제휴 호텔: ${esc(m.hotels)}</div>
+                    <div class="text-slate-200"><strong>주요 혜택:</strong> ${esc(m.benefits)}</div>
+                    <div class="text-rose-300 font-semibold">⚠️ 주의사항: ${esc(m.caveat)}</div>
+                  </div>
+                `;
+              })()}
+            </div>
+
+            <!-- CLUB1 200 숨은 핵심 혜택 요약 박스 -->
+            <div class="p-4 rounded-2xl bg-indigo-950/35 border border-indigo-500/30 text-xs space-y-1.5">
+              <div class="font-extrabold text-sky-300">✨ CLUB1카드 200 숨은 핵심 혜택 &amp; 항공 승급/1+1 조건</div>
+              <p class="text-slate-300">• <strong>항공 좌석 승급 (프레스티지→일등석):</strong> A노선(미주/유럽/중동/오세아니아) 연 1회 OR B노선(동남아/일본/중국) 연 3회 — OR <strong>동반자 비즈니스석 1+1</strong>(동남아/일본/중국 연 1회) 중 택1 (전년도 5천만원 실적 필수, 한국 출발 대한항공 직항 정상가 발권, 동시사용 불가).</p>
+              <p class="text-slate-300">• <strong>면세·골프 특전:</strong> 대한항공 기내면세점 10% 청구할인(연 100만원 한도) · 신라면세점 5~15% 할인 + 5% 캐시백 · 국내 홀인원 상금 200만원(연 1회) · 해비치 CC 제주 그린피 할인.</p>
+            </div>
+          </section>
+
+          <!-- ==================== SECTION B: NON-STACKABLE CONFLICT CHECKER ==================== -->
+          <section class="card-surface rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">🚨 바우처 동시사용 불가 (충돌) 검사기</h2>
+              <p class="text-xs text-slate-400 mt-0.5">같은 여행·투숙에 함께 쓰려는 혜택 2개 이상을 선택하면 중복 불가 여부와 최적 분리 전략을 안내합니다.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${CONFLICT_ITEMS.map(it => {
+                const on = selConf.includes(it.id);
+                return `
+                  <button onclick="toggleConflict('${it.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                    on ? 'bg-sky-500 text-obsidian-950 border-sky-400 shadow' : 'bg-obsidian-950 text-slate-300 border-slate-700 hover:border-slate-500'
+                  }">${on ? '✓ ' : ''}${esc(it.label)}</button>
+                `;
+              }).join('')}
+            </div>
+
+            ${selConf.length < 2 ? `
+              <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-400">비교할 바우처·혜택을 2개 이상 눌러주세요.</div>
+            ` : detectedConflicts.length > 0 ? `
+              <div class="space-y-2.5">
+                ${detectedConflicts.map(cf => `
+                  <div class="p-4 rounded-xl bg-rose-950/45 border border-rose-500/45 space-y-1.5">
+                    <div class="text-xs font-extrabold text-rose-300">🔴 동시 사용 불가 (충돌 감지!)</div>
+                    <p class="text-xs text-rose-100">${esc(cf.reason)}</p>
+                    <p class="text-xs font-bold text-emerald-300 bg-obsidian-950/80 p-2.5 rounded-lg border border-emerald-500/30">💡 우회 분리 전략: ${esc(cf.workaround)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-200 font-bold">
+                🟢 동시/병행 사용 가능! 선택한 혜택들은 서로 충돌하지 않아 같은 여정에서 함께 사용할 수 있습니다.
+              </div>
+            `}
+          </section>
+
+          <!-- ==================== SECTION C: ALL VOUCHERS VAULT & ROI ==================== -->
+          <section class="space-y-4">
+            <div class="card-surface rounded-2xl border border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">🎁 전체 보유카드 연간 바우처 금고 (${state.vouchers.length}건)</h2>
+                <p class="text-xs text-slate-400 mt-0.5 tabular-nums">총 연회비 ${fmtKRW(totalFees)} · 회수 완료 <strong class="text-emerald-400">${fmtKRW(usedV)} (${overallRoi.toFixed(1)}%)</strong> · 미사용 <strong class="text-gold-300">${fmtKRW(unusedV)}</strong></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${[
+                  { id: 'all', l: '전체' }, { id: 'unused', l: '미사용' }, { id: 'urgent', l: 'D-30 긴급' }, { id: 'used', l: '사용완료' }
+                ].map(f => `
+                  <button onclick="state.voucherFilter='${f.id}'; renderAll();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                    state.voucherFilter === f.id ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-300 border-slate-700'
+                  }">${f.l}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filteredVouchers.map(v => {
+                const c = getCard(v.cardId);
+                const d = getDDay(v.expiryDate);
+                return `
+                  <div class="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3 transition ${
+                    v.used ? 'bg-obsidian-900/50 border-emerald-500/30 opacity-70' : d <= 30 ? 'card-surface border-rose-500/40' : 'card-surface border-slate-800'
+                  }">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v.used ? 'bg-emerald-500/20 text-emerald-300' : d <= 30 ? 'bg-rose-500 text-white' : 'bg-obsidian-800 text-slate-300'}">${v.used ? '회수완료' : `D-${d}`}</span>
+                          <span class="text-xs font-bold text-gold-300">${esc(c ? c.name : '')}</span>
+                        </div>
+                        <span class="text-base font-extrabold text-white tabular-nums">${fmtKRW(v.value)}</span>
+                      </div>
+                      <h3 class="text-sm font-extrabold ${v.used ? 'line-through text-slate-500' : 'text-white'}">${esc(v.name)}</h3>
+                      <p class="text-xs text-slate-300 bg-obsidian-950/70 p-2.5 rounded-xl border border-slate-800">💡 ${esc(v.tip)}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2">
+                        <input type="date" value="${v.expiryDate}" onchange="updateVoucherDate('${v.id}', this.value)" class="px-2 py-1 rounded-lg bg-obsidian-950 border border-slate-700 text-slate-200 text-[11px] font-bold" />
+                        <button onclick="copyText('${v.phone}', '컨시어지 번호 복사')" class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 text-[11px] font-bold">📞 ${v.phone}</button>
+                      </div>
+                      <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border cursor-pointer ${v.used ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-gold-500 text-obsidian-950 border-gold-400'}">
+                        <input type="checkbox" ${v.used ? 'checked' : ''} onchange="toggleVoucher('${v.id}')" class="w-3.5 h-3.5 accent-emerald-600" />
+                        <span class="font-extrabold">${v.used ? '완료' : '사용 완료'}</span>
+                      </label>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- ==================== SECTION D: LOUNGE & COMPANION MATRIX ==================== -->
+          <section class="card-surface rounded-3xl border border-slate-800 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800">
+              <h2 class="text-base font-extrabold text-white">🛋️ 보유 카드 전체 공항 라운지 &amp; 동반자 규정 비교표</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[760px] text-xs">
+                <thead>
+                  <tr class="bg-obsidian-950 text-slate-400 font-bold border-b border-slate-800">
+                    <th class="py-3 px-4">카드명</th>
+                    <th class="py-3 px-3">프로그램</th>
+                    <th class="py-3 px-3">본인 무료 한도</th>
+                    <th class="py-3 px-3">동반자 무료 여부</th>
+                    <th class="py-3 px-3">동반자 초과 요금</th>
+                    <th class="py-3 px-4">실적 조건</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                  ${loungeCards.map(c => {
+                    const l = c.lounge;
+                    const freeGuest = l.companion.includes('무료');
+                    return `
+                      <tr class="hover:bg-white/[0.02]">
+                        <td class="py-3 px-4 font-extrabold text-white">${esc(c.name)}</td>
+                        <td class="py-3 px-3 text-slate-300">${esc(l.program)}</td>
+                        <td class="py-3 px-3 text-slate-200 font-semibold">${esc(l.self)}</td>
+                        <td class="py-3 px-3">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${freeGuest ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-rose-500/20 text-rose-300 border border-rose-500/35'}">${esc(l.companion)}</span>
+                        </td>
+                        <td class="py-3 px-3 text-slate-400">${esc(l.fee)}</td>
+                        <td class="py-3 px-4 text-slate-400">${esc(l.req)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function toggleConflict(id) {
+      if (state.selectedConflicts.includes(id)) state.selectedConflicts = state.selectedConflicts.filter(x => x !== id);
+      else state.selectedConflicts.push(id);
+      renderAll();
+    }
+
+    function toggleVoucher(id) {
+      const v = state.vouchers.find(x => x.id === id);
+      if (!v) return;
+      v.used = !v.used;
+      saveState();
+      renderAll();
+    }
+
+    function updateVoucherDate(id, val) {
+      const v = state.vouchers.find(x => x.id === id);
+      if (!v || !val) return;
+      v.expiryDate = val;
+      saveState();
+      renderAll();
+    }
+
+    // ==================== TAB 1: ⚡ 상황별 결제 추천 ====================
+    function renderRecommendTab() {
+      const sit = SITUATION_MAP[state.sitId] || SITUATIONS[0];
+      const spend = Number(state.estSpend) || 0;
+      const evaluated = state.cards.map(c => calcSpillover(c, sit.id, spend)).filter(Boolean);
+      const activeList = evaluated.filter(e => isCardOn(e.card)).sort((a, b) => b.rewardKRW - a.rewardKRW);
+      const inactiveList = evaluated.filter(e => !isCardOn(e.card)).sort((a, b) => b.rewardKRW - a.rewardKRW);
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="card-surface rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">Spillover Auto-Split Engine</span>
+              <h1 class="text-xl font-extrabold text-white mt-0.5">상황별 최적 결제 카드 추천</h1>
+              <p class="text-xs text-slate-400 mt-0.5">월간·연간 특별적립 한도를 초과하면 [한도 내 특별적립 + 초과분 기본적립]으로 자동 분할 계산합니다.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${SITUATIONS.map(s => `
+                <button onclick="state.sitId='${s.id}'; renderAll();" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                  state.sitId === s.id
+                    ? 'bg-gradient-to-r from-gold-300 to-gold-500 text-obsidian-950 border-gold-300 shadow'
+                    : 'bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border-slate-800'
+                }">${s.emoji} ${s.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-400 mr-1">결제 예정액:</span>
+                ${[
+                  { l: '30만', v: 300000 }, { l: '100만', v: 1000000 }, { l: '300만', v: 3000000 },
+                  { l: '500만', v: 5000000 }, { l: '1,000만', v: 10000000 }
+                ].map(p => `
+                  <button onclick="state.estSpend=${p.v}; renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    spend === p.v ? 'bg-gold-500/20 text-gold-300 border-gold-400' : 'bg-obsidian-950 text-slate-300 border-slate-700'
+                  }">${p.l}</button>
+                `).join('')}
+              </div>
+              <div class="relative w-full md:w-52">
+                <input id="rec-amt" type="text" inputmode="numeric" value="${spend > 0 ? spend.toLocaleString('ko-KR') : ''}" oninput="state.estSpend=Number(this.value.replace(/[^0-9]/g,''))||0; renderAll(); const el=document.getElementById('rec-amt'); if(el){el.focus(); el.setSelectionRange(el.value.length,el.value.length);}" class="w-full pl-3 pr-8 py-2 rounded-xl bg-obsidian-950 border border-slate-700 focus:border-gold-400 text-sm font-extrabold text-white text-right tabular-nums outline-none" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">원</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-base font-extrabold text-white">${sit.emoji} ${sit.label} · 혜택 ON 추천 순위 (${activeList.length}장)</h2>
+              <span class="text-xs text-slate-400 tabular-nums">${fmtKRW(spend)} 기준</span>
+            </div>
+            ${activeList.map((item, i) => renderRecCard(item, i + 1, false)).join('')}
+          </div>
+
+          ${inactiveList.length > 0 ? `
+            <div>
+              <button onclick="state.showInactiveRec=!state.showInactiveRec; renderAll();" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-obsidian-900 border border-slate-800 text-slate-300 text-xs font-bold">
+                <span>전월 실적 미달 카드 (${inactiveList.length}장)</span>
+                <span>${state.showInactiveRec ? '접기 ▲' : '펼쳐보기 ▼'}</span>
+              </button>
+              ${state.showInactiveRec ? `<div class="mt-3 space-y-2.5">${inactiveList.map((item, i) => renderRecCard(item, i + 1, true)).join('')}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderRecCard(item, rank, isOff) {
+      const { card, desc, rewardKRW, effPct, splitText, capWarning } = item;
+      const best = !isOff && rank === 1;
+      return `
+        <div class="rounded-2xl border p-4 sm:p-5 transition ${
+          isOff ? 'bg-obsidian-900/50 border-slate-800 opacity-70' : best ? 'card-surface gold-glow' : 'card-surface border-slate-800'
+        }">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex flex-col items-center justify-center shrink-0 font-extrabold ${
+                isOff ? 'bg-slate-800 text-slate-400 text-[11px]' : best ? 'bg-gold-500 text-obsidian-950' : 'bg-obsidian-800 text-gold-300'
+              }">
+                ${isOff ? 'OFF' : `<span class="text-[9px] leading-none">${best ? 'BEST' : 'RANK'}</span><span class="text-sm leading-tight">#${rank}</span>`}
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">${esc(card.name)}</h3>
+                  <span class="text-xs text-slate-400">${esc(card.issuer)}</span>
+                  ${card.noReq ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">무실적</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-300 mt-1">${esc(desc)}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-obsidian-950 border border-slate-700 text-slate-300 text-[11px] font-semibold tabular-nums">${esc(splitText)}</span>
+                  ${capWarning ? `<span class="px-2.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-bold">⚠️ ${esc(capWarning)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-800 shrink-0">
+              <div class="text-left sm:text-right tabular-nums">
+                <div class="text-[11px] text-slate-400">피킹률 <strong class="text-gold-300">${effPct.toFixed(2)}%</strong></div>
+                <div class="text-xl font-extrabold ${isOff ? 'text-slate-400' : best ? 'text-emerald-400' : 'text-white'}">+${fmtKRW(rewardKRW)}</div>
+              </div>
+              <button onclick="openCardDrawer('${card.id}')" class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-bold transition">세부사항 보기</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 3: ✈️ 해외·여행·컨시어지 ====================
+    function renderTravelTab() {
+      const party = state.trParty;
+      const dest = state.trDest;
+      const cls = state.trClass;
+      const airport = state.trAirport;
+      const stay = state.trStay;
+
+      // Lounge 0원 Combo
+      let rem = party;
+      const combo = [];
+      if (airport === 'overseas' && rem > 0) {
+        const t = Math.min(rem, 3);
+        combo.push({ name: 'Amex Platinum (센츄리온 라운지)', cnt: t, note: '본인 + 동반 2인 무료' });
+        rem -= t;
+      }
+      if (rem > 0) {
+        const t = Math.min(rem, 4);
+        combo.push({ name: 'KB BeV IX (LoungeKey 실물카드)', cnt: t, note: `본인 + 동반 ${Math.max(0, t - 1)}인 무료 (연 10회 한도 내)` });
+        rem -= t;
+      }
+      if (rem > 0) {
+        combo.push({ name: 'CLUB1 200 (PP Digital) 또는 대한항공 the First', cnt: 1, note: '본인 1인 무제한 무료 (동반자 체크인 금지!)' });
+        rem -= 1;
+      }
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="card-surface rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Situational Travel &amp; Concierge Planner</span>
+              <h1 class="text-xl font-extrabold text-white mt-0.5">해외·여행 상황별 맞춤 컨시어지 플래너</h1>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-400 mb-1">👥 동행 인원</label>
+                <select onchange="state.trParty=Number(this.value); renderAll();" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700 text-white font-bold">
+                  <option value="1" ${party===1?'selected':''}>1인 (혼자 출장)</option>
+                  <option value="2" ${party===2?'selected':''}>2인 (부부·지인)</option>
+                  <option value="4" ${party===4?'selected':''}>4인 (소규모)</option>
+                  <option value="5" ${party===5?'selected':''}>5인 (가족 여행)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-400 mb-1">🌍 노선</label>
+                <select onchange="state.trDest=this.value; renderAll();" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700 text-white font-bold">
+                  <option value="europe" ${dest==='europe'?'selected':''}>유럽/미주 (A노선)</option>
+                  <option value="sea" ${dest==='sea'?'selected':''}>동남아/일본/중국 (B노선)</option>
+                  <option value="domestic" ${dest==='domestic'?'selected':''}>국내선 (제주 등)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-400 mb-1">✈️ 좌석 등급</label>
+                <select onchange="state.trClass=this.value; renderAll();" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700 text-white font-bold">
+                  <option value="economy" ${cls==='economy'?'selected':''}>이코노미</option>
+                  <option value="prestige" ${cls==='prestige'?'selected':''}>프레스티지(비즈니스)</option>
+                  <option value="first" ${cls==='first'?'selected':''}>퍼스트</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-400 mb-1">🛫 출발 공항</label>
+                <select onchange="state.trAirport=this.value; renderAll();" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700 text-white font-bold">
+                  <option value="icn_t2" ${airport==='icn_t2'?'selected':''}>인천공항 T2</option>
+                  <option value="icn_t1" ${airport==='icn_t1'?'selected':''}>인천공항 T1</option>
+                  <option value="gmp" ${airport==='gmp'?'selected':''}>김포공항</option>
+                  <option value="overseas" ${airport==='overseas'?'selected':''}>해외 현지 공항</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-400 mb-1">🏨 숙박 일수</label>
+                <select onchange="state.trStay=this.value; renderAll();" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-slate-700 text-white font-bold">
+                  <option value="1night" ${stay==='1night'?'selected':''}>1박 (단기 출장)</option>
+                  <option value="2plus" ${stay==='2plus'?'selected':''}>2박 이상</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Panel 1: Lounge -->
+            <div class="card-surface rounded-2xl border border-slate-800 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-white">🛋️ 공항 라운지 0원 자동 매칭</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">${party - rem}/${party}명 ₩0</span>
+              </div>
+              <div class="space-y-2">
+                ${combo.map(c => `
+                  <div class="p-3 rounded-xl bg-obsidian-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div><div class="font-extrabold text-white">${esc(c.name)}</div><div class="text-slate-400 mt-0.5">${esc(c.note)}</div></div>
+                    <span class="px-2.5 py-1 rounded-lg bg-gold-500 text-obsidian-950 font-extrabold shrink-0">${c.cnt}명</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 font-bold">
+                🚨 동반자 유료 경고: CLUB1 200(PP $27) · 씨티 PP($32~$35) · 아멕스 더라운지($35)에 동반자 동시 체크인 금지!
+              </div>
+            </div>
+
+            <!-- Panel 2: Flight -->
+            <div class="card-surface rounded-2xl border border-slate-800 p-5 space-y-3 text-xs">
+              <h2 class="text-base font-extrabold text-white">✈️ 항공권 발권 · 1+1 · 승급 전략</h2>
+              ${dest === 'domestic' ? `
+                <div class="p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/35 text-sky-100">
+                  <strong>1순위: 하나골드클럽멤버스Ⅱ 국내선 동반자 무료 왕복</strong> (전담 1599-4800 전액 결제)
+                </div>` : dest === 'europe' && cls === 'prestige' ? `
+                <div class="p-3.5 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-200">
+                  <strong>1순위: CLUB1 200 일등석 무료 업그레이드 (A노선 연 1회)</strong><br/>전년도 5천만원 실적 필수 · 한국 출발 대한항공 직항 정상가 발권.
+                </div>
+                <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800 text-slate-300">
+                  <strong>2순위: 대한항공 the First 직판 5마일 적립</strong> (연 5만M 한도) + 국제선 5만원 할인권.
+                </div>` : `
+                <div class="p-3.5 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-200">
+                  <strong>1순위: CLUB1 200 동반자 비즈니스 1+1 (B노선 연 1회) OR KB BeV IX 동반자 1+1</strong><br/>대한항공 직판 일반 발권 시 대한항공 the First(5M) 최우선.
+                </div>`}
+              <div class="p-3 rounded-xl bg-rose-950/45 border border-rose-500/35 text-rose-200 font-semibold">
+                ⚠️ CLUB1 일등석 승급 ↔ 동반자 1+1 동시 사용 불가 / 대한항공 5만원 할인권은 타 쿠폰·캐시앤마일즈 중복 불가.
+              </div>
+            </div>
+
+            <!-- Panel 3: Hotel -->
+            <div class="card-surface rounded-2xl border border-slate-800 p-5 space-y-3 text-xs">
+              <h2 class="text-base font-extrabold text-white">🏨 해외·국내 특급호텔 예약 전략</h2>
+              ${stay === '1night' ? `
+                <div class="p-3.5 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-200">
+                  <strong>1박 출장 최강: Amex Platinum FHR</strong> — 1박만 해도 조식 2인 + $100 크레딧 + 룸업글 + 16시 레이트 체크아웃!
+                </div>` : `
+                <div class="p-3.5 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-200">
+                  <strong>2박 이상 추천: Amex FHR / THC($100 크레딧) vs CLUB1 trendy GLOBAL (2박 시 1박 무료, $500 한도)</strong>
+                </div>
+                ${party >= 3 ? `<div class="p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/35 text-sky-200"><strong>3인 이상 가족: KB BeV IX 라이프샵 해외호텔 100만원 현장할인</strong></div>` : ''}`}
+              <div class="p-3 rounded-xl bg-rose-950/45 border border-rose-500/35 text-rose-200 font-semibold">
+                ⚠️ Amex FHR ↔ 현대 바우처 중복 불가 / CLUB1 GLOBAL ↔ FHR·호텔 티어 중복 불가.
+              </div>
+            </div>
+
+            <!-- Panel 4: VVIP Concierge Hotlines -->
+            <div class="card-surface rounded-2xl border border-slate-800 p-5 space-y-2.5 text-xs">
+              <h2 class="text-base font-extrabold text-white">🎩 VVIP 컨시어지 핫라인 (원클릭 복사)</h2>
+              ${[
+                { name: 'CLUB1 컨시어지 (국내·옵션·항공)', num: '1599-1177' },
+                { name: 'CLUB1 글로벌 어스파이어 (해외호텔·다이닝)', num: '02-6240-3678' },
+                { name: 'Amex Platinum / 대한항공 the First 데스크', num: '1577-6000' },
+                { name: 'KB BeV IX 전담 데스크', num: '1588-1688' },
+              ].map(h => `
+                <div class="p-3 rounded-xl bg-obsidian-950 border border-slate-800 flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-200">${h.name}</span>
+                  <button onclick="copyText('${h.num}', '${h.name} 복사')" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold tabular-nums shrink-0">${h.num} 복사</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 4: 🅿️ 호텔 발렛 검색 ====================
+    function renderValetTab() {
+      const regions = ['전체', '서울 강남·서초', '서울 강북·여의도', '인천·경기', '부산', '제주·지방'];
+      const q = state.valetSearch.trim().toLowerCase();
+      const list = HOTEL_VALET_DB.filter(h => {
+        if (state.valetRegion !== '전체' && h.region !== state.valetRegion) return false;
+        if (q && !h.name.toLowerCase().includes(q) && !h.region.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="card-surface rounded-3xl border border-slate-800 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-extrabold text-white">특급호텔 발렛파킹 통합 검색 (38곳)</h1>
+                <p class="text-xs text-slate-400 mt-0.5">호텔명을 검색하면 무료 발렛 가능 카드, 월 잔여 횟수, 영수증 조건, 결제 1위 카드를 보여줍니다.</p>
+              </div>
+              <input id="valet-q" type="text" value="${esc(state.valetSearch)}" oninput="state.valetSearch=this.value; renderAll(); const el=document.getElementById('valet-q'); if(el){el.focus(); el.setSelectionRange(this.value.length,this.value.length);}" placeholder="호텔명 검색 (파르나스, 신라, 포시즌스, JW...)" class="w-full md:w-72 px-4 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-xs text-white outline-none focus:border-gold-400" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${regions.map(r => `<button onclick="state.valetRegion='${r}'; renderAll();" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${state.valetRegion === r ? 'bg-gold-500 text-obsidian-950 border-gold-400' : 'bg-obsidian-950 text-slate-300 border-slate-800'}">${r}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${list.map(h => {
+              const cards = h.cards.map(getCard).filter(Boolean);
+              const topC = getCard(h.topPay);
+              return `
+                <div class="card-surface rounded-2xl border border-slate-800 p-5 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="px-2 py-0.5 rounded bg-obsidian-800 text-slate-300 text-[10px] font-bold">${esc(h.region)}</span>
+                      <h3 class="text-base font-extrabold text-white mt-1">${esc(h.name)}</h3>
+                    </div>
+                    ${topC ? `<div class="text-right shrink-0"><div class="text-[10px] font-bold text-gold-400">결제 1위</div><div class="text-xs font-extrabold text-white">${esc(topC.name.split(' ').slice(0,2).join(' '))}</div></div>` : ''}
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-300">🧾 ${esc(h.cond)}</div>
+                  <div class="space-y-1.5">
+                    ${cards.map(c => {
+                      const on = isCardOn(c);
+                      const rem = Math.max(0, (c.valetMonthlyLimit || 5) - (c.valetUsed || 0));
+                      return `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-obsidian-950/80 border ${on ? 'border-slate-800' : 'border-rose-500/35 opacity-70'}">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full ${on ? 'bg-emerald-400' : 'bg-rose-500'} shrink-0"></span>
+                            <span class="text-xs font-bold text-slate-200 truncate">${esc(c.name)}</span>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[11px] font-bold tabular-nums ${rem === 0 ? 'text-rose-400' : 'text-gold-300'}">잔여 ${rem}/${c.valetMonthlyLimit || 5}</span>
+                            <button onclick="adjustValet('${c.id}', -1)" class="w-5 h-5 rounded bg-obsidian-800 text-slate-300 text-xs font-bold">-</button>
+                            <button onclick="adjustValet('${c.id}', 1)" class="w-5 h-5 rounded bg-gold-500 text-obsidian-950 text-xs font-bold">+</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustValet(cardId, delta) {
+      const c = getCard(cardId);
+      if (!c) return;
+      c.valetUsed = Math.max(0, Math.min(c.valetMonthlyLimit || 5, (c.valetUsed || 0) + delta));
+      saveState();
+      renderAll();
+    }
+
+    // ==================== TAB 5: ✅ 월 실적·마스터북 ====================
+    function toggleMonth(cardId, field) {
+      const c = getCard(cardId);
+      if (!c || c.noReq) return;
+      c[field] = !c[field];
+      saveState();
+      renderAll();
+    }
+
+    function updateCap(cardId, capId, val) {
+      const c = getCard(cardId);
+      if (!c) return;
+      const cap = (c.caps || []).find(x => x.id === capId);
+      if (!cap) return;
+      cap.usedUnits = Math.max(0, Math.min(cap.maxUnits, Number(val) || 0));
+      saveState();
+      const lbl = document.getElementById(`cap-t-${capId}`);
+      if (lbl) lbl.textContent = `${cap.usedUnits.toLocaleString()} / ${cap.maxUnits.toLocaleString()} ${cap.unitLabel}`;
+    }
+
+    function executeRollover() {
+      state.cards.forEach(c => {
+        if (c.noReq) { c.lastMonthMet = true; c.thisMonthMet = true; }
+        else { c.lastMonthMet = Boolean(c.thisMonthMet); c.thisMonthMet = false; }
+        (c.caps || []).forEach(cap => { if (cap.period === 'monthly') cap.usedUnits = 0; });
+        c.valetUsed = 0;
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('월말 정산 완료! 이번 달 실적이 지난달로 이월되고 월간 한도·발렛 횟수가 0으로 초기화되었습니다.', 'success');
+    }
+
+    function openRolloverModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <h3 class="text-base font-extrabold text-white">🗓️ 월말 정산: 이번 달 실적 → 다음 달로 이월</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">모든 카드의 [이번 달 실적]이 [지난달 실적(혜택 ON/OFF)]으로 이월되며, 월간 특별적립 한도와 월간 발렛 횟수가 0으로 초기화됩니다. (연간 한도는 유지)</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 text-slate-300 text-xs font-bold">취소</button>
+            <button onclick="executeRollover()" class="px-5 py-2 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-extrabold">이월 실행</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderMonthlyTab() {
+      const onCnt = state.cards.filter(isCardOn).length;
+      const q = state.masterSearch.trim().toLowerCase();
+      const filtered = state.cards.filter(c => !q || c.name.toLowerCase().includes(q) || c.issuer.toLowerCase().includes(q));
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="card-surface rounded-3xl border border-gold-500/30 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold text-white">월 1회 10초 실적 체크 &amp; 20종 마스터북</h1>
+              <p class="text-xs text-slate-400 mt-1">현재 혜택 ON <strong class="text-emerald-400">${onCnt}/20장</strong> · JSON 백업·복원 및 월말 일괄 이월을 지원합니다.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openRolloverModal()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-xs shadow">🗓️ 월말 정산 이월</button>
+              <button onclick="exportJsonBackup()" class="px-3 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 text-xs font-bold border border-slate-700">JSON 백업</button>
+              <button onclick="document.getElementById('json-import-input').click()" class="px-3 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 text-xs font-bold border border-slate-700">JSON 불러오기</button>
+              <button onclick="openResetModal()" class="px-3 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-800">초기화</button>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <input id="master-q" type="text" value="${esc(state.masterSearch)}" oninput="state.masterSearch=this.value; renderAll(); const el=document.getElementById('master-q'); if(el){el.focus(); el.setSelectionRange(this.value.length,this.value.length);}" placeholder="카드명·카드사 검색..." class="w-full sm:w-64 px-4 py-2 rounded-xl bg-obsidian-900 border border-slate-700 text-xs text-white outline-none focus:border-gold-400" />
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.map(c => {
+              const on = isCardOn(c);
+              return `
+                <div class="card-surface rounded-2xl border ${on ? 'border-slate-800' : 'border-rose-500/35'} p-4 sm:p-5 space-y-3">
+                  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <h3 class="text-sm sm:text-base font-extrabold text-white">${esc(c.name)}</h3>
+                        <span class="text-xs text-slate-400">${esc(c.issuer)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.noReq ? 'bg-emerald-500/20 text-emerald-300' : 'bg-obsidian-800 text-slate-300'}">${c.noReq ? '무실적' : `전월 ${fmtMan(c.reqAmount)}`}</span>
+                        <span class="text-[11px] text-gold-300 tabular-nums font-semibold">연회비 ${fmtKRW(c.annualFee)}</span>
+                      </div>
+                      <p class="text-xs text-slate-400 mt-1">${esc(c.baseRule ? c.baseRule.desc : '')}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 shrink-0">
+                      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold ${on ? 'text-emerald-400' : 'text-rose-400'}">
+                        <input type="checkbox" ${on ? 'checked' : ''} ${c.noReq ? 'disabled' : ''} onchange="toggleMonth('${c.id}','lastMonthMet')" class="w-4 h-4 accent-emerald-500" />
+                        <span>지난달 (${on ? 'ON' : 'OFF'})</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold ${(c.noReq || c.thisMonthMet) ? 'text-sky-300' : 'text-slate-400'}">
+                        <input type="checkbox" ${(c.noReq || c.thisMonthMet) ? 'checked' : ''} ${c.noReq ? 'disabled' : ''} onchange="toggleMonth('${c.id}','thisMonthMet')" class="w-4 h-4 accent-sky-500" />
+                        <span>이번 달 준비</span>
+                      </label>
+                      <button onclick="openCardDrawer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-bold">세부사항 보기</button>
+                    </div>
+                  </div>
+
+                  ${(c.caps || []).length > 0 ? `
+                    <div class="pt-3 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-3">
+                      ${c.caps.map(cap => `
+                        <div class="p-2.5 rounded-xl bg-obsidian-950 border border-slate-800 space-y-1.5">
+                          <div class="flex justify-between text-[11px] font-bold">
+                            <span class="text-slate-300">[${cap.period === 'annual' ? '연간' : '월간'}] ${esc(cap.label)}</span>
+                            <span id="cap-t-${cap.id}" class="text-gold-300 tabular-nums">${cap.usedUnits.toLocaleString()} / ${cap.maxUnits.toLocaleString()} ${cap.unitLabel}</span>
+                          </div>
+                          <input type="range" min="0" max="${cap.maxUnits}" step="${Math.max(100, Math.round(cap.maxUnits / 40))}" value="${cap.usedUnits}" oninput="updateCap('${c.id}','${cap.id}',this.value)" class="w-full accent-gold-500 cursor-pointer" />
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== DEEP CARD DRAWER ====================
+    function openCardDrawer(cardId) {
+      const c = getCard(cardId);
+      if (!c) return;
+      const valetHotels = HOTEL_VALET_DB.filter(h => h.cards.includes(c.id));
+      const html = `
+        <div class="px-6 py-5 border-b border-slate-800 bg-obsidian-950 flex items-start justify-between gap-3 shrink-0">
+          <div>
+            <span class="text-xs font-bold text-gold-400">${esc(c.issuer)} · ${esc(c.tag || '')}</span>
+            <h2 class="text-lg font-extrabold text-white mt-0.5">${esc(c.name)}</h2>
+          </div>
+          <button onclick="closeDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="p-6 space-y-5 overflow-y-auto flex-1 text-xs">
+          <div class="grid grid-cols-2 gap-3 tabular-nums">
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800"><div class="text-slate-400">연회비</div><div class="text-base font-extrabold text-gold-300 mt-0.5">${fmtKRW(c.annualFee)}</div></div>
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800"><div class="text-slate-400">전월 실적</div><div class="text-base font-extrabold text-white mt-0.5">${c.noReq ? '무실적' : fmtKRW(c.reqAmount)}</div></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="font-extrabold text-gold-400 uppercase">영역별 적립·할인 구조</h3>
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800 space-y-1.5 text-slate-300">
+              <div><strong class="text-white">기본:</strong> ${esc(c.baseRule ? c.baseRule.desc : '-')}</div>
+              ${Object.entries(c.specialRules || {}).map(([k, r]) => `<div><strong class="text-gold-300">${SITUATION_MAP[k] ? SITUATION_MAP[k].label : k}:</strong> ${esc(r.desc)}</div>`).join('')}
+            </div>
+          </div>
+
+          ${c.lounge ? `
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-gold-400 uppercase">🛋️ 라운지 &amp; 동반자 규정</h3>
+              <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800 space-y-1 text-slate-300">
+                <div><strong>프로그램:</strong> ${esc(c.lounge.program)}</div>
+                <div><strong>본인 한도:</strong> ${esc(c.lounge.self)}</div>
+                <div><strong>동반자:</strong> <span class="text-emerald-300 font-bold">${esc(c.lounge.companion)}</span> (${esc(c.lounge.fee)})</div>
+              </div>
+            </div>` : ''}
+
+          <div class="space-y-1.5">
+            <h3 class="font-extrabold text-gold-400 uppercase">약관 상세 · 제외 업종 · 유의사항</h3>
+            <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800 space-y-2 text-slate-300">
+              <div><strong class="text-emerald-400">연간 보너스:</strong> ${esc(c.deep.bonus)}</div>
+              <div><strong class="text-rose-400">실적 제외:</strong> ${esc(c.deep.exclusions)}</div>
+              <div><strong class="text-gold-300">유의사항:</strong> ${esc(c.deep.caveat)}</div>
+            </div>
+          </div>
+
+          ${valetHotels.length > 0 ? `
+            <div class="space-y-1.5">
+              <h3 class="font-extrabold text-gold-400 uppercase">무료 발렛 제휴 호텔 (${valetHotels.length}곳)</h3>
+              <div class="flex flex-wrap gap-1.5">
+                ${valetHotels.map(h => `<span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-slate-800 text-[11px] text-slate-300">${esc(h.name)}</span>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>
+      `;
+      document.getElementById('drawer-panel').innerHTML = html;
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // ==================== JSON BACKUP / IMPORT / RESET ====================
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify({ app: 'CardConciergeEliteV4', exportedAt: new Date().toISOString(), cards: state.cards, vouchers: state.vouchers, club1Sim: state.club1Sim, mileValue: state.mileValue, asianaConvertMode: state.asianaConvertMode }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CardConcierge_Elite_v4_${REF_TODAY}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일이 다운로드되었습니다.', 'success');
+    }
+
+    function handleJsonImport(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (!Array.isArray(p.cards)) throw new Error('Invalid');
+          state.cards = p.cards;
+          if (Array.isArray(p.vouchers)) state.vouchers = p.vouchers;
+          if (p.club1Sim) state.club1Sim = { ...createInitialData().club1Sim, ...p.club1Sim };
+          if (p.mileValue) state.mileValue = Number(p.mileValue);
+          if (typeof p.asianaConvertMode === 'boolean') state.asianaConvertMode = p.asianaConvertMode;
+          saveState();
+          renderAll();
+          showToast('JSON 백업이 성공적으로 복원되었습니다.', 'success');
+        } catch (err) { showToast('올바른 JSON 파일이 아닙니다.', 'error'); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <h3 class="text-base font-extrabold text-white">초기 20종 마스터 데이터로 리셋할까요?</h3>
+          <p class="text-xs text-slate-400">수정하신 CLUB1 옵션, 실적 스위치, 한도 슬라이더, 바우처 체크 내역이 초기화됩니다.</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 text-slate-300 text-xs font-bold">취소</button>
+            <button onclick="Object.assign(state, createInitialData()); saveState(); closeModal(); renderAll(); showToast('초기 데이터로 리셋되었습니다.', 'info');" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">리셋 실행</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ==================== MODAL & TOAST ====================
+    function openModal(html) {
+      document.getElementById('modal-panel').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('modal-backdrop').addEventListener('click', e => { if (e.target.id === 'modal-backdrop') closeModal(); });
+    document.getElementById('drawer-backdrop').addEventListener('click', e => { if (e.target.id === 'drawer-backdrop') closeDrawer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const cls = type === 'success' ? 'bg-emerald-900/95 border-emerald-500/50 text-emerald-100'
+        : type === 'error' ? 'bg-rose-900/95 border-rose-500/50 text-rose-100'
+        : 'bg-obsidian-800/95 border-gold-500/40 text-gold-200';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-bold animate-fade-up ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
