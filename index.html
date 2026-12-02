@@ -797,10 +797,10 @@ function leftBlock(e){
  if(!cl.length)return `<div class="ft" style="margin-top:6px;font:500 11.5px var(--f-body);color:var(--sub)">한도 없음 · 쓰는 만큼 같은 비율로 적립</div>`;
  return cl.map(x=>{const p=x.cap,left=x.rm.s,tot=p.max/p.rate,used=clamp(1-left/tot,0,1),cls=left<=0.5?'c-no':left/tot<=0.2?'c-lo':'c-ok';
   const col=left<=0.5?'var(--rose)':left/tot<=0.2?'var(--amber)':'var(--teal)';
-  return `<div class="lf"><div class="lb">${esc(p.short||'특별적립')} ${x.plus}${esc(rtxt(c,x.l))}로 더 쓸 수 있는 금액 · ${p.period===ANN?'연간':'이번 달'}</div>
+  return `<div class="lf"><div class="lb">${esc(p.short||'특별적립')} ${x.plus}${esc(rtxt(c,x.l))} 적용 · ${p.period===ANN?'올해':'이번 달'} 더 쓸 수 있는 금액</div>
    <div class="bg ${cls}">${left<=0.5?'소진':man(left)}<small>${left<=0.5?'':'남음'}</small></div>
    <div class="sbar"><i style="flex:1"><b style="width:${used*100}%;background:${col}"></b></i></div>
-   <div class="ft">${p.period===ANN?'연':'월'} ${p.max.toLocaleString('ko-KR')}${esc(p.unit)} = 결제 <b>${man(tot)}</b>까지 · 다 쓰면 혜택 약 <b>${man(p.max*e.vp)}</b> · 넘으면 <b>${x.overPct.toFixed(1)}%</b></div>
+   <div class="ft">${p.period===ANN?'연':'월'} ${p.max.toLocaleString('ko-KR')}${esc(p.unit)} = 결제 <b>${man(tot)}</b>까지 · 다 쓰면 혜택 약 <b>${man(p.max*e.vp)}</b> · 넘으면 <b>${x.overPct>0.005?x.overPct.toFixed(1)+'%':'적립 없음'}</b></div>
    ${x.over>0.5&&left>0.5?`<div class="ft c-lo">이번 결제 중 ${man(x.over)}는 한도 밖</div>`:''}</div>`}).join('');
 }
 function layerChips(e){
