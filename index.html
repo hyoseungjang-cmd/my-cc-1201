@@ -105,6 +105,40 @@ label.f{display:block;font:600 var(--s) var(--f-body);color:var(--sub);margin-bo
 .rk .r{text-align:right;min-width:88px}
 .rk .acts{grid-column:2/-1;display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px}
 .rk .inf{font:500 11px/1.45 var(--f-body);color:#9fd8ff;margin-top:3px}
+.rc{border:1px solid var(--line);border-radius:14px;background:var(--s1);padding:10px 11px;margin-bottom:8px}
+.rc.best{border-color:var(--blue);box-shadow:0 0 0 1px #4d9bff55}
+.rc.off{opacity:.72}
+.rc .hd{display:flex;gap:9px;align-items:flex-start}
+.rc .no{width:28px;height:28px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font:700 13px var(--f-num);background:var(--s2);color:var(--sub)}
+.rc.best .no{background:linear-gradient(135deg,var(--amber),#f59e0b);color:#2a1a00}
+.rc .nm{font:700 var(--b)/1.35 var(--f-head);word-break:keep-all}
+.rc .rt{margin-left:auto;text-align:right;flex:none}
+.rc .won{font:800 18px/1.15 var(--f-num);color:var(--grn)}
+.rc.off .won{color:var(--sub)}
+.pk{display:inline-block;margin-top:3px;font:700 11.5px var(--f-num);padding:1px 8px;border-radius:99px;background:#ffc53d22;color:var(--amber);border:1px solid #ffc53d55}
+.lf{margin-top:9px;border:1px solid #2a3d78;border-radius:12px;background:#0a1230;padding:8px 10px}
+.lf .lb{font:600 11.5px var(--f-body);color:var(--sub)}
+.lf .bg{font:800 22px/1.2 var(--f-num);margin-top:1px}
+.lf .bg small{font:600 12px var(--f-body);color:var(--sub);margin-left:3px}
+.lf .ft{font:500 11.5px/1.45 var(--f-body);color:var(--sub);margin-top:3px}
+.lf .ft b{color:var(--tx)}
+.c-ok{color:var(--teal)}.c-lo{color:var(--amber)}.c-no{color:var(--rose)}
+.sbar{display:flex;height:9px;border-radius:9px;overflow:hidden;background:#1b2750;margin:6px 0 3px;gap:2px}
+.sbar i{display:block;height:100%;position:relative;background:#1f2f63}
+.sbar i b{position:absolute;left:0;top:0;bottom:0;display:block}
+.ticks{display:flex;font:600 10.5px var(--f-num);color:var(--sub)}
+.ticks span{text-align:right}
+.lc{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.lc span{font:600 11.5px var(--f-body);padding:2px 9px;border-radius:99px;border:1px solid #34508f;color:#c5d3ff;background:#0a1230}
+.lc span.ex{border-color:var(--blue);color:#9fd0ff}
+.lc span.sk{opacity:.55;text-decoration:line-through}
+.in.auto{border-color:var(--teal);box-shadow:0 0 0 2px #16e0c433}
+.lc span.wr{border-color:#ff4f7b88;color:#ff8fab;background:#ff4f7b14}
+details.calc{margin-top:7px}
+details.calc>summary{list-style:none;cursor:pointer;font:600 12px var(--f-body);color:var(--blue)}
+details.calc>summary::-webkit-details-marker{display:none}
+details.calc .split,details.calc .inf{margin-top:4px}
+.rc .acts{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap;margin-top:7px}
 .won{font:800 17px var(--f-num);color:var(--grn)}
 .rk.off{opacity:.72}
 .rk.off .won{color:var(--sub)}
@@ -580,11 +614,11 @@ function capLine(c,p){const vp=vpOf(c);return `${p.period===ANN?'연':'월'} ${p
 function calc(c,sid,amt){
  amt=Math.max(0,+amt||0);
  const {L,special}=layersFor(c,sid),vp=vpOf(c),s0=c.sp?c.sp[sid]:undefined,nb=(s0&&!Array.isArray(s0)&&s0.replace)?L.length:(c.base||[]).length;
- let li=-1,units=0,capped=0,cappedEmpty=0,tierEx=false;const parts=[],warns=[],capUses=[],info=[];
+ let li=-1,units=0,capped=0,cappedEmpty=0,tierEx=false;const parts=[],warns=[],capUses=[],info=[],lays=[];
  for(const l of L){
   li++;if(!l)continue;const plus=li>=nb?'+':'';
   if(l.tier){
-   const t=l.tier,A=tierAcc(c),xc=tierCapSpend(t);units+=tierF(t,A+amt)-tierF(t,A);
+   const t=l.tier,A=tierAcc(c),xc=tierCapSpend(t);units+=tierF(t,A+amt)-tierF(t,A);lays.push({k:'tier',t,A,xc,plus});
    if(A>=xc){tierEx=true;parts.push(`월 ${t.cap.toLocaleString('ko-KR')}마일 한도 도달 → ${t.over?rtxt(c,{units:t.over,per:t.per}):'추가 적립 없음'}`)}
    else{
     const st=tierStepAt(t,A);parts.push(`이번 달 누적 ${man(A)} → 지금 구간 ${rtxt(c,{units:st.un,per:t.per})}`);
@@ -594,24 +628,25 @@ function calc(c,sid,amt){
    info.push(`월 ${t.cap.toLocaleString('ko-KR')}마일 = 결제 약 ${man(xc)} = 혜택 약 ${man(t.cap*vp)}`);
    continue;
   }
-  if(l.last!=null&&!lastOK(c,l.last)){parts.push(`(${plus}${rtxt(c,l)}은 지난달 ${man(l.last)} 미만이라 제외)`);continue}
+  if(l.last!=null&&!lastOK(c,l.last)){lays.push({k:'skip',l,plus});parts.push(`(${plus}${rtxt(c,l)}은 지난달 ${man(l.last)} 미만이라 제외)`);continue}
   const r=lrate(l),cap=l.cap?c.caps.find(p=>p.id===l.cap):null;
   const tag=l.last!=null?` [지난달 ${man(l.last)}↑${c.lastSpend==null?' 가정':''}]`:'';
   if(cap){
    capped++;const rm=capRem(cap),within=Math.min(amt,rm.s),over=amt-within,orate=l.over?lrate(l.over):0;
-   units+=within*r+over*orate;if(within>0)capUses.push({id:cap.id,use:within*cap.rate});
+   units+=within*r+over*orate;if(within>0)capUses.push({id:cap.id,use:within*cap.rate});lays.push({k:'cap',l,r,cap,rm,within,over,orate,plus});
    if(rm.s<=0.5)cappedEmpty++;
    parts.push(`${cap.short?cap.short+' ':''}${plus}${rtxt(c,l)} (한도 내 ${man(within)}${over>0.5?`, 초과 ${man(over)} → ${orate?rtxt(c,l.over):'추가 없음'}`:''})${tag}`);
    info.push(`${cap.short||'한도'}: ${capLine(c,cap)} · 남은 결제 ${man(rm.s)}`);
    if(rm.s<=0.5)warns.push(`${cap.short||'한도'} 이번 달 소진`);
    else if(over>0.5)warns.push(`⚠️ ${cap.short||'한도'} 초과 — 남은 한도는 결제 ${man(rm.s)}까지`);
    else if(cap.max&&cap.used/cap.max>=0.8)warns.push(`${cap.short||'한도'} ${Math.round(cap.used/cap.max*100)}% 사용`);
-  }else{units+=amt*r;parts.push(`${plus}${rtxt(c,l)}${tag}`)}
+  }else{units+=amt*r;lays.push({k:'flat',l,r,plus});parts.push(`${plus}${rtxt(c,l)}${tag}`)}
  }
+ const sumR=lays.reduce((a,x)=>a+((x.k==='cap'||x.k==='flat')?x.r:0),0);lays.forEach(x=>{if(x.k==='cap')x.overPct=(sumR-x.r+x.orate)*vp*100});
  const exhausted=tierEx||(capped>0&&cappedEmpty===capped);
  const krw=units*vp,pct=amt>0?krw/amt*100:0;
  const desc=(special?(SIT[sid]?SIT[sid].l+' 특별적립':'특별적립'):'기본 적립')+(c.unit!=='pct'&&amt>0?` · 실효 ${(units/amt*1000).toFixed(2)}${UL[c.unit]}/1,000원`:'');
- return {c,krw,pct,txt:parts.join(' + '),warn:warns.join(' · '),info,desc,special,capUses,exhausted,
+ return {c,krw,pct,txt:parts.join(' + '),warn:warns.join(' · '),info,desc,special,capUses,exhausted,lays,vp,amt,
   capId:capUses[0]?capUses[0].id:null,capUse:capUses[0]?capUses[0].use:0};
 }
 function capsForSit(c,sid){const {L}=layersFor(c,sid);return L.filter(l=>l&&l.cap&&(l.last==null||lastOK(c,l.last))).map(l=>c.caps.find(p=>p.id===l.cap)).filter(Boolean)}
@@ -685,7 +720,7 @@ function effSit(){
 /* ---------- UI helpers ---------- */
 function toast(m,err){const tb=$('#toast');while(tb.children.length>1)tb.firstChild.remove();const d=document.createElement('div');d.textContent=m;if(err)d.className='err';$('#toast').appendChild(d);setTimeout(()=>d.remove(),2800)}
 function openSheet(h){delete $('#sheet').dataset.vault;$('#sheet').innerHTML=h;$('#sheet').scrollTop=0;$('#sheetbg').classList.add('open');document.body.style.overflow='hidden'}
-function closeSheet(){$('#sheetbg').classList.remove('open');document.body.style.overflow='';delete $('#sheet').dataset.vault;$('#sheet').innerHTML='';if(typeof vHide==='function')vHide()}
+function closeSheet(){if(typeof cpTok!=='undefined')cpTok++;$('#sheetbg').classList.remove('open');document.body.style.overflow='';delete $('#sheet').dataset.vault;$('#sheet').innerHTML='';if(typeof vHide==='function')vHide()}
 function copy(t,l){
  const done=()=>toast((l||'복사됨')+': '+t);
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fb())}else fb();
@@ -743,15 +778,44 @@ function setQSit(id){S.ui.qSit=id;save();paintRec()}
 function setAmt(n){S.ui.amt=n;const i=$('#amt');if(i)i.value=n.toLocaleString('ko-KR');save();paintRec()}
 function onAmt(v){S.ui.amt=parseInt(String(v).replace(/[^0-9]/g,''),10)||0;save();paintRec()}
 function toggleOff(open){S.ui.offOpen=open;save()}
+function pctOf(c,units){return units*vpOf(c)*100}
+function leftBlock(e){
+ const c=e.c,cl=e.lays.filter(x=>x.k==='cap'),tl=e.lays.find(x=>x.k==='tier');
+ if(tl){
+  const {t,A,xc}=tl,left=Math.max(0,xc-A),done=A>=xc,st=tierStepAt(t,Math.min(A,xc-1)),nowP=st?pctOf(c,st.un/t.per):0,overP=pctOf(c,(t.over||0)/t.per);
+  const segs=[];let prev=0;for(const [up,un] of t.steps){const e2=Math.min(up,xc);if(e2>prev)segs.push({a:prev,b:e2,un});prev=up;if(up>=xc)break}
+  const shade=k=>['#2a56c6','#3b7cf0','#4D9BFF','#16E0C4'][Math.min(k,3)];
+  const bar=segs.map((g,k)=>{const w=(g.b-g.a)/xc*100,f=clamp((A-g.a)/(g.b-g.a),0,1)*100;return `<i style="flex:${w} 1 0"><b style="width:${f}%;background:${shade(k+4-segs.length)}"></b></i>`}).join('');
+  const ticks=segs.map(g=>`<span style="flex:${(g.b-g.a)/xc*100} 1 0">${man(g.b)}</span>`).join('');
+  const cls=done?'c-no':left/xc<=0.2?'c-lo':'c-ok';
+  return `<div class="lf"><div class="lb">${done?'이번 달 구간 한도 도달':`지금 ${nowP.toFixed(1)}% 구간 · 한도까지 더 쓸 수 있는 금액`}${t.basis==='week'?' · 한 주 납부 기준':''}</div>
+   <div class="bg ${cls}">${done?'소진':man(left)}<small>${done?'':'남음'}</small></div>
+   <div class="sbar">${bar}</div><div class="ticks">${ticks}</div>
+   <div class="ft">이번 달 누적 <b>${man(A)}</b>${st&&!done&&st.up<xc?` · 다음 구간까지 <b>${man(st.up-A)}</b>`:''}</div></div>
+   <div class="lc"><span class="wr">⚠ ${man(xc)} 넘으면 ${t.over?overP.toFixed(1)+'%로 떨어짐':'적립 없음'}</span></div>`;
+ }
+ if(!cl.length)return `<div class="ft" style="margin-top:6px;font:500 11.5px var(--f-body);color:var(--sub)">한도 없음 · 쓰는 만큼 같은 비율로 적립</div>`;
+ return cl.map(x=>{const p=x.cap,left=x.rm.s,tot=p.max/p.rate,used=clamp(1-left/tot,0,1),cls=left<=0.5?'c-no':left/tot<=0.2?'c-lo':'c-ok';
+  const col=left<=0.5?'var(--rose)':left/tot<=0.2?'var(--amber)':'var(--teal)';
+  return `<div class="lf"><div class="lb">${esc(p.short||'특별적립')} ${x.plus}${esc(rtxt(c,x.l))}로 더 쓸 수 있는 금액 · ${p.period===ANN?'연간':'이번 달'}</div>
+   <div class="bg ${cls}">${left<=0.5?'소진':man(left)}<small>${left<=0.5?'':'남음'}</small></div>
+   <div class="sbar"><i style="flex:1"><b style="width:${used*100}%;background:${col}"></b></i></div>
+   <div class="ft">${p.period===ANN?'연':'월'} ${p.max.toLocaleString('ko-KR')}${esc(p.unit)} = 결제 <b>${man(tot)}</b>까지 · 다 쓰면 혜택 약 <b>${man(p.max*e.vp)}</b> · 넘으면 <b>${x.overPct.toFixed(1)}%</b></div>
+   ${x.over>0.5&&left>0.5?`<div class="ft c-lo">이번 결제 중 ${man(x.over)}는 한도 밖</div>`:''}</div>`}).join('');
+}
+function layerChips(e){
+ const c=e.c;return `<div class="lc">${e.lays.filter(x=>x.k!=='tier').map(x=>{const lbl=(x.plus&&x.k==='cap'&&x.cap.short?x.cap.short+' ':'')+x.plus+rtxt(c,x.l)+(x.l.last!=null?` · 지난달 ${man(x.l.last)}↑`:'');
+  return `<span class="${x.k==='skip'?'sk':x.plus?'ex':''}">${x.plus?'':'기본 '}${esc(lbl)}${x.k==='skip'?' (미충족)':''}</span>`}).join('')}</div>`;
+}
 function rankCard(e,i,off){
  const c=e.c,best=!off&&i===1,sid=S.ui._sit||'daily',ex=off==='ex',hasCap=capsForSit(c,sid).length||tierOf(c);
- return `<div class="rk ${best?'best':''} ${off?'off':''}">
-  <div class="n">${ex?'소진':off?'OFF':'#'+i}</div>
-  <div style="min-width:0"><div class="nm">${esc(c.name)} ${stBadge(c)} ${vBadge(c)}${e.exhausted&&!ex?' <span class="bd warn">한도 소진 · 기본만</span>':''}</div>
-   <div class="sub" style="margin-top:2px">${esc(c.issuer)} · ${esc(e.desc)}</div>${pvTxt(c)?`<div class="sub" style="color:var(--teal)">${esc(pvTxt(c))}${c.pvVerify?' ⚠️':''}</div>`:''}
-   <div class="split">${esc(e.txt)}</div>${e.info&&e.info.length?`<div class="inf">${e.info.map(esc).join('<br>')}</div>`:''}${e.warn?`<div class="warnline">${esc(e.warn)}</div>`:''}</div>
-  <div class="r"><div class="won">+${won(e.krw)}</div><div class="sub num">피킹률 <b style="color:var(--amber)">${e.pct.toFixed(2)}%</b></div></div>
-  <div class="acts">${off&&!ex?'':`<button class="btn sm g" onclick="payRec('${c.id}')">결제 기록</button>`}<button class="btn sm" onclick="showCard('${c.id}')">세부</button>${hasCap?(ex||e.exhausted?`<button class="btn sm" onclick="undoDone('${c.id}','${sid}')">↩ 소진 해제</button>`:`<button class="btn sm r" onclick="markDone('${c.id}','${sid}')">한도 다 씀</button>`):''}</div></div>`;
+ return `<div class="rc ${best?'best':''} ${off?'off':''}">
+  <div class="hd"><div class="no">${ex?'—':off?'off':i}</div>
+   <div style="min-width:0"><div class="nm">${esc(c.name)}</div><div style="margin-top:2px">${stBadge(c)} ${vBadge(c)}${e.exhausted&&!ex?' <span class="bd warn">한도 소진 · 기본만</span>':''}</div></div>
+   <div class="rt"><div class="won">+${won(e.krw)}</div><span class="pk">${e.pct.toFixed(2)}%</span></div></div>
+  ${leftBlock(e)}${layerChips(e)}
+  <details class="calc"><summary>▸ 계산 보기</summary><div class="sub" style="margin-top:4px">${esc(c.issuer)} · ${esc(e.desc)}${pvTxt(c)?' · '+esc(pvTxt(c)):''}</div><div class="split">${esc(e.txt)}</div>${e.info&&e.info.length?`<div class="inf">${e.info.map(esc).join('<br>')}</div>`:''}${e.warn?`<div class="warnline">${esc(e.warn)}</div>`:''}</details>
+  <div class="acts">${off&&!ex?'':`<button class="btn sm g" onclick="payRec('${c.id}')">결제 기록</button>`}<button class="btn sm" onclick="showCard('${c.id}')">세부</button>${hasCap?(ex||e.exhausted?`<button class="btn sm" onclick="undoDone('${c.id}','${sid}')">↩ 소진 해제</button>`:`<button class="btn sm r" onclick="markDone('${c.id}','${sid}')">${tierOf(c)?'한도 넘었음':'한도 다 씀'}</button>`):''}</div></div>`;
 }
 function hotelBlock(h,best){
  const vc=S.cards.filter(c=>c.valet);
@@ -1292,30 +1356,116 @@ async function cpImg(id){
   cpCount('#k_it',60,()=>{const b=$('#k_imgv');if(b)b.textContent='가려져 있습니다';if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}});
  }catch(e){toast('이미지를 열 수 없습니다',1)}
 }
-function cpEdit(id){
- const x=id?vItems.find(i=>i.id===id):{name:'',brand:'',amount:0,expiry:'',code:'',memo:'',img:false};if(!x)return;vHide();vTouch();
- openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${id?'쿠폰 수정':'＋ 쿠폰 추가'}</h2>
- <div class="fld"><label class="f">쿠폰 이름</label><input class="in" id="k_name" value="${esc(x.name)}" placeholder="예: 스타벅스 아메리카노 2잔" autocomplete="off"></div>
- <div class="grid2"><div class="fld"><label class="f">사용처</label><input class="in" id="k_brand" value="${esc(x.brand)}" autocomplete="off"></div>
- <div class="fld"><label class="f">금액(원)</label><input class="in r" id="k_amt" inputmode="numeric" value="${x.amount||''}" autocomplete="off"></div></div>
- <div class="fld"><label class="f">만료일</label><input class="in" type="date" id="k_exp" value="${esc(x.expiry)}"></div>
- <div class="fld"><label class="f">쿠폰 코드 (암호화 저장)</label><input class="in mono" id="k_code" value="${esc(x.code)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
- <div class="fld"><label class="f">바코드·쿠폰 이미지 (암호화 저장)${x.img?' · 이미 등록됨, 새로 고르면 교체':''}</label><input class="in" type="file" id="k_file" accept="image/*" onclick="vBusy=Date.now()" onchange="cpPick(event)"><div class="sub" id="k_fs"></div></div>
- <div class="fld"><label class="f">메모</label><input class="in" id="k_memo" value="${esc(x.memo)}" autocomplete="off"></div>
- <div class="tip2">등록한 뒤에는 사진 앨범·카카오톡에 남은 원본 캡처를 직접 지워야 안전합니다.</div>
- <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeSheet()">취소</button><button class="btn g" id="k_save" onclick="cpSave('${id}')">암호화해 저장</button></div>`);
- $('#sheet').dataset.vault='1';
+/* ---------- 쿠폰 자동 인식 (문자·이미지, 기기 안에서만 처리) ---------- */
+const CP_BRANDS=['스타벅스','투썸플레이스','투썸','이디야','메가MGC커피','메가커피','컴포즈커피','빽다방','폴바셋','할리스','커피빈','공차','배스킨라빈스','던킨','파리바게뜨','뚜레쥬르','설빙','이마트24','CU','GS25','세븐일레븐','이마트','홈플러스','롯데마트','올리브영','다이소','신세계','현대백화점','롯데백화점','갤러리아','교보문고','CGV','메가박스','롯데시네마','맥도날드','버거킹','롯데리아','KFC','맘스터치','BBQ','BHC','교촌','굽네','도미노','피자헛','배달의민족','배민','요기요','쿠팡','네이버페이','카카오페이','구글플레이','문화상품권','해피머니','컬처랜드','GS칼텍스','S-OIL','에쓰오일','현대오일뱅크','SK에너지','아웃백','빕스','애슐리','파리크라상','신라면세점','롯데면세점'].sort((a,b)=>b.length-a.length);
+function parseCoupon(raw){
+ const t=String(raw||'').replace(/\r/g,''),out={};let m;
+ const ds=[],re=/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/g;
+ while((m=re.exec(t))){const mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)ds.push({v:m[1]+'-'+pad(mo)+'-'+pad(d),i:m.index})}
+ let ex=null;const kw=/(유효|만료|기한|사용\s*기간|까지|~)/;
+ ds.forEach(x=>{const ctx=t.slice(Math.max(0,x.i-14),x.i+22);if(kw.test(ctx)&&(!ex||x.v>ex))ex=x.v});
+ if(!ex&&ds.length)ex=ds.map(x=>x.v).sort().pop();
+ if(ex)out.expiry=ex;
+ const okCode=s=>{const d=s.replace(/\D/g,'');if(/^01[016789]/.test(d)&&d.length<=11)return false;if(/^20\d{6}$/.test(d))return false;return d.length>=8||(/[A-Za-z]/.test(s)&&s.replace(/[\s\-]/g,'').length>=6)};
+ let code=null;const cre=/(쿠폰\s*번호|교환\s*번호|인증\s*번호|핀\s*번호|PIN\s*번호|PIN|바코드\s*번호|바코드|쿠폰\s*코드|코드)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\- ]{5,40})/i;
+ m=t.match(cre);if(m&&okCode(m[2]))code=m[2];
+ if(!code){const r2=/(^|[^\d.\-:])(\d{4}[ \-]?\d{4}[ \-]?\d{4}(?:[ \-]?\d{2,4})?)(?![\d.])/g;while((m=r2.exec(t))){if(okCode(m[2])){code=m[2];break}}}
+ if(code)out.code=code.replace(/\s+/g,' ').replace(/[\s\-]+$/,'').trim();
+ let amt=null;const ar=/(\d{1,3}(?:,\d{3})+|\d{4,7})\s*원|(\d{1,3})\s*만\s*원/g;const cands=[];
+ while((m=ar.exec(t))){const v=m[1]?+m[1].replace(/,/g,''):(+m[2])*10000;const ctx=t.slice(Math.max(0,m.index-8),m.index+m[0].length+3);cands.push({v,s:/(권|금액|잔액|상품권|충전)/.test(ctx)?1:0})}
+ if(cands.length){cands.sort((a,b)=>b.s-a.s);amt=cands[0].v}
+ if(amt)out.amount=amt;
+ const brand=CP_BRANDS.find(b=>t.toLowerCase().includes(b.toLowerCase()));if(brand)out.brand=brand;
+ const pm=t.match(/(상품명|상품|교환\s*상품)\s*[:：]\s*(.+)/);
+ let name=pm?pm[2].trim():null;
+ if(!name){
+  const bad=/(http|www\.|유효|만료|기한|기간|교환처|사용처|번호|바코드|문의|고객센터|님이|보냈|선물이|선물하기|메시지|확인|수신|광고|다운로드|링크|앱에서|클릭|도착|발송|발신|^\d|[:：]$|^\s*\(|주문)/i;
+  const lines=t.split('\n').map(x=>x.replace(/^\s*\[[^\]]*\]\s*/,'').replace(/^[-•*·\s]+/,'').trim()).filter(x=>x.length>=2&&x.length<=40&&/[가-힣A-Za-z]/.test(x)&&!bad.test(x));
+  name=lines.find(x=>!brand||x.replace(/\s/g,'')!==brand.replace(/\s/g,''))||null;
+ }
+ if(name)out.name=name.slice(0,60);
+ else if(brand)out.name=brand+(amt?' '+man(amt)+' 금액권':' 쿠폰');
+ return out;
 }
-function cpPick(ev){
- const f=ev.target.files&&ev.target.files[0],fs=$('#k_fs');if(!f){vBusy=0;return}
- const url=URL.createObjectURL(f),img=new Image();
+const libCache={};
+function loadLib(src){return libCache[src]||(libCache[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete libCache[src];rej(new Error('load'))};document.head.appendChild(s)}))}
+const LIB_ZX='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',LIB_TS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let cpTok=0;
+function cpStat(m){const e=$('#k_fs');if(e)e.textContent=m}
+function cpApply(o,src){
+ const map={name:'#k_name',brand:'#k_brand',amount:'#k_amt',expiry:'#k_exp',code:'#k_code'},got=[];
+ const L={name:'이름',brand:'사용처',amount:'금액',expiry:'만료일',code:'코드'};
+ Object.keys(map).forEach(k=>{const el=$(map[k]);if(!el||o[k]==null||o[k]==='')return;if(el.dataset.t==='1'&&el.value)return;
+  el.value=k==='amount'?String(o[k]):o[k];el.dataset.a=src;el.classList.add('auto');got.push(L[k])});
+ return got;
+}
+let cpTxtT=null;
+function cpAutoText(v){clearTimeout(cpTxtT);cpTxtT=setTimeout(()=>{vTouch();const g=cpApply(parseCoupon(v),'문자');cpStat(g.length?'문자에서 '+g.join('·')+' 자동 입력 완료 · 틀리면 고쳐 주세요':(v.trim()?'문자에서 찾은 정보가 없습니다. 아래 칸에 직접 넣어 주세요.':''))},250)}
+function cpOnPaste(ev){const fs=ev.clipboardData&&ev.clipboardData.files;if(fs&&fs.length&&/^image\//.test(fs[0].type)){ev.preventDefault();cpUseFile(fs[0])}}
+async function cpClip(){
+ vBusy=Date.now();let did=0;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.read){
+   const items=await navigator.clipboard.read();
+   for(const it of items){
+    const im=it.types.find(x=>/^image\//.test(x));if(im){cpUseFile(await it.getType(im));did++}
+    if(it.types.includes('text/plain')){const tx=await (await it.getType('text/plain')).text();if(tx.trim()){const ta=$('#k_paste');if(ta){ta.value=tx;cpAutoText(tx)}did++}}
+   }
+  }else if(navigator.clipboard&&navigator.clipboard.readText){const tx=await navigator.clipboard.readText();const ta=$('#k_paste');if(ta&&tx){ta.value=tx;cpAutoText(tx);did++}}
+ }catch(e){}
+ vBusy=0;if(!did)toast('클립보드에서 가져오지 못했습니다. 위 칸을 길게 눌러 붙여넣기 하거나 이미지를 고르세요',1);
+}
+function cpPick(ev){const f=ev.target.files&&ev.target.files[0];if(!f){vBusy=0;return}cpUseFile(f)}
+function cpUseFile(f){
+ const url=URL.createObjectURL(f),img=new Image(),tok=++cpTok;
  img.onload=()=>{try{
    const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
-   const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
-   cv.toBlob(async b=>{URL.revokeObjectURL(url);vBusy=0;if(!b){toast('이미지를 처리하지 못했습니다',1);return}pendingImg=new Uint8Array(await b.arrayBuffer());if(fs)fs.textContent='이미지 준비됨 ('+Math.round(pendingImg.length/1024)+'KB) · 저장을 누르면 암호화됩니다'},'image/jpeg',0.9);
+   const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+   cv.toBlob(async b=>{vBusy=0;if(!b){toast('이미지를 처리하지 못했습니다',1);return}pendingImg=new Uint8Array(await b.arrayBuffer());cpReadImage(cv,tok)},'image/jpeg',0.9);
   }catch(e){URL.revokeObjectURL(url);vBusy=0;toast('이미지를 처리하지 못했습니다',1)}};
  img.onerror=()=>{URL.revokeObjectURL(url);vBusy=0;toast('이미지를 읽지 못했습니다',1)};
  img.src=url;
+}
+async function cpReadImage(cv,tok){
+ const alive=()=>tok===cpTok&&$('#k_fs')&&vKey;
+ const got=new Set();let bc=null;
+ cpStat('이미지 준비됨 · 바코드 찾는 중…');
+ try{
+  if('BarcodeDetector' in window){const r=await new BarcodeDetector().detect(cv);if(r&&r[0])bc=r[0].rawValue}
+  if(!bc){await loadLib(LIB_ZX);const h=new Map();h.set(ZXing.DecodeHintType.TRY_HARDER,true);const rd=new ZXing.BrowserMultiFormatReader(h);const r=await rd.decodeFromImageUrl(cv.toDataURL('image/png')).catch(()=>null);if(r)bc=r.getText()}
+ }catch(e){}
+ if(!alive())return;
+ if(bc){cpApply({code:bc},'바코드').forEach(x=>got.add(x))}
+ cpStat((bc?'바코드에서 코드를 읽었습니다 · ':'')+'글자 읽는 중… (처음 한 번은 인식 자료를 내려받아 20초쯤 걸릴 수 있어요)');
+ try{
+  await loadLib(LIB_TS);if(!alive())return;
+  const r=await Tesseract.recognize(cv,'kor+eng',Object.assign({},window.CM_OCR_OPTS||{}));
+  if(!alive())return;const tx=(r&&r.data&&r.data.text)||'';
+  const o=parseCoupon(tx);if(bc)delete o.code;cpApply(o,'이미지').forEach(x=>got.add(x));
+  const ocr=$('#k_ocr');if(ocr){ocr.value=tx.trim();ocr.closest('details').classList.remove('hide')}
+ }catch(e){if(alive())cpStat('글자 인식을 불러오지 못했습니다(인터넷 연결 확인). 이미지는 저장됩니다.');return}
+ if(!alive())return;
+ cpStat(got.size?'이미지에서 '+[...got].join('·')+' 자동 입력 완료 · 저장 전에 확인해 주세요':'이미지에서 정보를 찾지 못했습니다. 문자를 붙여 넣거나 직접 입력해 주세요.');
+}
+function cpEdit(id){
+ const isNew=!id,x=id?vItems.find(i=>i.id===id):{name:'',brand:'',amount:0,expiry:'',code:'',memo:'',img:false};if(!x)return;vHide();vTouch();cpTok++;
+ const T='oninput="this.dataset.t=1;this.classList.remove(\'auto\')"';
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${id?'쿠폰 수정':'＋ 쿠폰 추가'}</h2>
+ <div class="cap" style="border-color:#3a5aa8;margin-bottom:10px"><div class="t"><span>📥 받은 쿠폰 그대로 넣기</span><span class="sub">자동 인식</span></div>
+  <textarea class="in" id="k_paste" style="min-height:84px;font:500 14px/1.5 var(--f-body)" placeholder="쿠폰 문자·카톡 내용을 여기에 붙여넣기 (길게 눌러 붙여넣기)" oninput="cpAutoText(this.value)" onpaste="cpOnPaste(event)" autocomplete="off" spellcheck="false"></textarea>
+  <div class="bt"><button class="btn sm p" onclick="cpClip()">📋 복사한 것 가져오기</button><label class="btn sm" style="display:inline-flex;align-items:center;gap:4px">🖼 쿠폰 이미지 고르기<input type="file" id="k_file" accept="image/*" class="hide" onclick="vBusy=Date.now()" onchange="cpPick(event)"></label></div>
+  <div class="sub" id="k_fs" style="margin-top:5px;color:var(--teal)">${x.img?'이미지 등록됨 · 새로 고르면 교체됩니다':'문자와 이미지는 이 기기 안에서만 읽고, 밖으로 보내지 않습니다.'}</div>
+  <details class="dt hide" style="margin:6px 0 0"><summary class="sub">이미지에서 읽은 글자 보기</summary><div class="in-b"><textarea class="in" id="k_ocr" style="min-height:70px" readonly></textarea></div></details></div>
+ <div class="fld"><label class="f">쿠폰 이름</label><input class="in" id="k_name" value="${esc(x.name)}" placeholder="스타벅스 아메리카노 2잔" autocomplete="off" ${T}></div>
+ <div class="grid2"><div class="fld"><label class="f">사용처</label><input class="in" id="k_brand" value="${esc(x.brand)}" autocomplete="off" ${T}></div>
+ <div class="fld"><label class="f">금액(원)</label><input class="in r" id="k_amt" inputmode="numeric" value="${x.amount||''}" autocomplete="off" ${T}></div></div>
+ <div class="grid2"><div class="fld"><label class="f">만료일</label><input class="in" type="date" id="k_exp" value="${esc(x.expiry)}" ${T}></div>
+ <div class="fld"><label class="f">쿠폰 코드 (암호화)</label><input class="in mono" id="k_code" value="${esc(x.code)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${T}></div></div>
+ <div class="fld"><label class="f">메모</label><input class="in" id="k_memo" value="${esc(x.memo)}" autocomplete="off" ${T}></div>
+ <div class="tip2">저장 후에는 사진 앨범·카카오톡에 남은 원본을 직접 지워야 안전합니다.</div>
+ <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeSheet()">취소</button><button class="btn g" id="k_save" onclick="cpSave('${id}')">암호화해 저장</button></div>`);
+ $('#sheet').dataset.vault='1';
+ if(isNew)setTimeout(()=>{const t=$('#k_paste');if(t)t.focus()},120);
 }
 async function cpPersist(x){await vPut('c:'+x.id,await enc(vKey,te(JSON.stringify(x))))}
 async function cpSave(id){
