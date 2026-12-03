@@ -594,7 +594,7 @@ const SLOT3=[
 /* ---------- 상태 ---------- */
 let S=null;
 function freshState(){
- return {ver:VER,cards:initCards(),vouchers:initVouchers(),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],vhint:[],vfail:{n:0,until:0},
+ return {ver:VER,cards:initCards(),vouchers:initVouchers(),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
   ui:{tab:'rec',q:'',qSit:null,sit:'daily',amt:1000000,offOpen:false,flt:'all',vflt:'all',cf:['club1_upg','club1_1p1'],
       tr:{party:2,route:'B',seat:'prestige',air:'icn',nights:1},hv:'전체',hq:'',air:'ICN',sub:'valet',mq:'',vsub:'v',cflt:'un'}};
 }
@@ -623,7 +623,7 @@ function normCard(c){
 function load(){
  try{
   const raw=localStorage.getItem(KEY);
-  if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.cards)){S=Object.assign(freshState(),p);S.ui=Object.assign(freshState().ui,p.ui||{});S.cards.forEach(normCard);migrateV(S.vouchers);if((S.dataRev||1)<DATA_REV)migrateRev2();if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.vhint))S.vhint=[];if(!S.vfail)S.vfail={n:0,until:0};return}}
+  if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.cards)){S=Object.assign(freshState(),p);S.ui=Object.assign(freshState().ui,p.ui||{});S.cards.forEach(normCard);migrateV(S.vouchers);if((S.dataRev||1)<DATA_REV)migrateRev2();txNorm();if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.vhint))S.vhint=[];if(!S.vfail)S.vfail={n:0,until:0};return}}
  }catch(e){console.error(e)}
  S=freshState();save(true);
 }
@@ -994,7 +994,7 @@ function showCard(id){
   ${c.caps.length?'<h3>한도</h3>'+c.caps.map(p=>`<div class="cap"><div class="t"><span>${esc(p.label)}</span><span class="num">${Math.round(p.used).toLocaleString('ko-KR')} / ${p.max.toLocaleString('ko-KR')} ${esc(p.unit)}</span></div><div class="sub">${esc(capLine(c,p))}</div></div>`).join(''):''}
   ${c.qb?`<h3>분기 보너스</h3><div>분기 ${man(c.qb.need)} 이용 시 ${c.qb.pts.toLocaleString('ko-KR')}P · 이번 분기 누적 ${man(c.qSpend+c.spend)}</div>`:''}
   ${c.lounge?`<h3>🛋️ 라운지</h3><dl class="kvl"><dt>프로그램</dt><dd>${esc(c.lounge.prog)}</dd><dt>본인</dt><dd>${esc(c.lounge.self)}</dd><dt>동반자</dt><dd>${c.lounge.free?`무료 ${c.lounge.free}인`:'유료'} (${esc(c.lounge.fee)})</dd></dl>`:''}
-  <h3>바우처·혜택</h3><div>${esc(c.deep.bonus)}</div><h3>제외 업종</h3><div>${esc(c.deep.excl)}</div><h3>유의사항</h3><div>${esc(c.deep.caveat)}</div>${hot}
+  <h3>바우처·혜택</h3><div>${esc(c.deep.bonus)}</div><h3>제외 업종</h3><div>${esc(c.deep.excl)}</div><h3>유의사항</h3><div>${esc(c.deep.caveat)}</div>${hot}${txCardLink(c)}
   <div style="margin-top:12px;display:flex;gap:6px"><button class="btn p" onclick="closeSheet();editCard('${c.id}')">조건 수정</button></div>`);
 }
 
@@ -1005,7 +1005,7 @@ function t2(){
  const cs=S.cards,onN=cs.filter(c=>status(c)==='on').length,fr=cs.filter(c=>c.noReq).length,off=cs.filter(c=>status(c)==='off').length,nr=cs.filter(near).length;
  const f=S.ui.flt;
  const list=cs.filter(c=>f==='all'||(f==='free'&&status(c)==='free')||(f==='on'&&status(c)==='on')||(f==='off'&&status(c)==='off')||(f==='near'&&near(c)));
- return `${rollNag()}${goalBox(true)}
+ return `${rollNag()}${goalBox(true)}${txBlock()}
  <section class="blk"><h2>이번 달 현황</h2>
   <div class="kpi"><div><b style="color:var(--grn)">${onN}</b><span>이번 달 혜택 ON (실적 충족)</span></div><div><b style="color:var(--teal)">${fr}</b><span>무실적 카드</span></div>
   <div><b style="color:var(--rose)">${off}</b><span>실적 미달 (OFF)</span></div><div><b style="color:var(--amber)">${nr}</b><span>한도 80% 이상 소진</span></div></div>
@@ -1082,7 +1082,7 @@ function doRoll(){
    if(c.id==='c16'){S.slot2Done=false;S.slot3=null}
   });
  });
- S.log=[];S.lastRoll=target;save(true);closeSheet();render();
+ S.log=[];S.lastRoll=target;if(Array.isArray(S.tx)&&S.tx.length)txApply();save(true);closeSheet();render();
  toast('정산 완료'+(yr?` · 카드 ${yr}장의 연간 한도·바우처를 새 연도로 갱신`:'')+(gap>=2?' · 지난달 실적 토글을 확인하세요':''));
 }
 
@@ -1269,6 +1269,190 @@ function doDel(id){S.cards=S.cards.filter(c=>c.id!==id);S.vouchers=S.vouchers.fi
 function resetModal(){
  openSheet(`<h2>초기화</h2><p>모든 입력(실적·한도·바우처·수정한 카드 조건)을 초기값으로 되돌립니다. 쿠폰 금고는 그대로 둡니다.</p>
  <div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" onclick="closeSheet()">취소</button><button class="btn r" onclick="const h=S.vhint,vf=S.vfail;S=freshState();S.vhint=h;S.vfail=vf;save(true);closeSheet();render();toast('카드 데이터를 초기화했습니다')">초기화 실행</button></div>`);
+}
+
+/* =================== 🧾 결제 내역 (토스 가져오기 · 자동 수신) =================== */
+const TXF={x:'실적 제외',cx:'결제 취소',rf:'환불'};
+const prevYmOf=y=>{let [a,b]=y.split('-').map(Number);b--;if(!b){b=12;a--}return a+'-'+String(b).padStart(2,'0')};
+const ymKo=y=>{const [a,b]=y.split('-');return (+b)+'월'+(String(new Date().getFullYear())===a?'':` (${a})`)};
+function txNorm(){if(!Array.isArray(S.tx))S.tx=[];if(!S.txCov||typeof S.txCov!=='object')S.txCov={}}
+const txSid=t=>t.us||t.s||'daily';
+const txOut=t=>t.ux!=null?!!t.ux:!!t.x;
+/* 한 카드의 한 달을 처음부터 다시 계산 (한도 스필오버·구간·지난달 조건 반영) */
+function txSim(c,y,lastSpend,ann){
+ const k=JSON.parse(JSON.stringify(c));k.lastSpend=lastSpend;k.spend=0;k.tierDone=false;
+ k.caps.forEach(p=>{p.done=false;delete p.prevUsed;p.used=p.period==='monthly'?0:(ann[p.id]||0)});
+ const list=S.tx.filter(t=>t.c===c.id&&t.d.slice(0,7)===y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.id<b.id?-1:1));
+ const rows=[],by={};let krw=0,n=0,refund=0;
+ for(const t of list){
+  const sid=txSid(t);let e=0;
+  if(t.cx){rows.push({t,krw:0});continue}
+  if(t.rf){k.spend=Math.max(0,k.spend-t.a);refund+=t.a;rows.push({t,krw:0});continue}
+  if(!txOut(t)){
+   const r=calc(k,sid,t.a);e=r.krw;
+   r.capUses.forEach(u=>{const p=k.caps.find(x=>x.id===u.id);if(p){p.used=clamp(p.used+u.use,0,p.max);if(p.used>=p.max-0.5)p.done=true}});
+   k.spend+=t.a;
+  }
+  krw+=e;n++;const b=by[sid]||(by[sid]={a:0,krw:0,n:0});b.a+=t.a;b.krw+=e;b.n++;rows.push({t,krw:e});
+ }
+ const annOut={};k.caps.forEach(p=>{if(p.period!=='monthly')annOut[p.id]=p.used});
+ return {spend:k.spend,caps:k.caps,krw,n,by,rows,refund,ann:annOut,total:list.filter(t=>!t.cx&&!t.rf).reduce((a,t)=>a+t.a,0)};
+}
+function txMonths(){txNorm();return [...new Set(S.tx.map(t=>t.d.slice(0,7)))].sort()}
+const txCovers=(y,id)=>Array.isArray(S.txCov[y])&&S.txCov[y].includes(id);
+/* 카드 하나의 지난달·이번 달 값을 내역으로 다시 맞춤 */
+function txRun(c){
+ const cur=S.lastRoll,ms=txMonths().filter(y=>y<=cur&&txCovers(y,c.id));if(!ms.length)return null;
+ const am=String(c.annMonth||1).padStart(2,'0');let ps=cur.slice(0,4)+'-'+am;if(ps>cur)ps=(+cur.slice(0,4)-1)+'-'+am;
+ if(!c.txAnn||c.txAnn.ps!==ps){const fresh=!!c.txAnn,b={};c.caps.forEach(p=>{if(p.period!=='monthly')b[p.id]=fresh?0:p.used});c.txAnn={ps,base:b}}
+ let ann=Object.assign({},c.txAnn.base),pY=null,pS=null;const out={};
+ for(const y of ms){
+  const ls=(pY&&prevYmOf(y)===pY)?pS:(y===cur?c.lastSpend:null),inAnn=y>=ps;
+  const r=txSim(c,y,ls,inAnn?ann:{});if(inAnn)ann=r.ann;out[y]=r;pY=y;pS=r.spend;
+ }
+ return out;
+}
+function txApply(){
+ txNorm();const cur=S.lastRoll,prev=prevYmOf(cur),ch=[];
+ S.cards.forEach(c=>{
+  const was={spend:c.spend,last:c.lastSpend,lm:c.lastMet},R=txRun(c);if(!R)return;
+  if(R[prev]){c.lastSpend=R[prev].spend;if(!c.noReq&&c.req)c.lastMet=R[prev].spend>=c.req}
+  if(R[cur]){const r=R[cur];c.spend=r.spend;if(!c.noReq&&c.req)c.thisMet=r.spend>=c.req;c.tierDone=false;
+   c.caps.forEach(p=>{const q=r.caps.find(x=>x.id===p.id);if(!q)return;p.used=q.used;p.done=q.done;delete p.prevUsed})}
+  else if(txCovers(cur,c.id)){c.spend=0;c.caps.forEach(p=>{if(p.period==='monthly'){p.used=0;p.done=false}})}
+  if(!R[cur]&&!txCovers(cur,c.id)){const lastY=Object.keys(R).pop();if(lastY>=c.txAnn.ps)c.caps.forEach(p=>{if(p.period!=='monthly'){const q=R[lastY].caps.find(x=>x.id===p.id);if(q)p.used=q.used}})}
+  ch.push({c,was,R});
+ });
+ return ch;
+}
+/* 가져오기: 파일·자동 수신 공통 */
+function txIngest(p,how){
+ if(!p||p.kind!=='cardmaster-tx'||!Array.isArray(p.tx))throw new Error('형식이 다른 파일입니다');
+ txNorm();
+ const snap={t:Date.now(),cards:S.cards.map(c=>({id:c.id,spend:c.spend,lastSpend:c.lastSpend,lastMet:c.lastMet,thisMet:c.thisMet,tierDone:c.tierDone,caps:JSON.parse(JSON.stringify(c.caps)),txAnn:c.txAnn?JSON.parse(JSON.stringify(c.txAnn)):undefined})),cov:JSON.parse(JSON.stringify(S.txCov)),added:[]};
+ const have=new Set(S.tx.map(t=>t.id));let add=0,dup=0;
+ p.tx.forEach(t=>{if(!t||!t.id||!t.d||!t.c||!(t.a>=0))return;if(have.has(t.id)){dup++;return}if(!getCard(t.c))return;
+  const o={id:String(t.id),d:String(t.d).slice(0,10),c:t.c,m:String(t.m||''),a:Math.round(+t.a),s:SIT[t.s]?t.s:'daily'};
+  ['x','cx','rf','b'].forEach(f=>{if(t[f])o[f]=1});if(t.l)o.l=String(t.l);if(t.fx)o.fx=String(t.fx);
+  S.tx.push(o);have.add(o.id);snap.added.push(o.id);add++});
+ Object.entries(p.cov||{}).forEach(([y,ids])=>{S.txCov[y]=[...new Set([].concat(S.txCov[y]||[],ids||[]))]});
+ const logN=S.log.length;if(p.tx.some(t=>String(t.d).slice(0,7)===S.lastRoll))S.log=S.log.filter(l=>!txCovers(S.lastRoll,l.cardId));
+ const ch=txApply();const ms=[...new Set(p.tx.map(t=>String(t.d).slice(0,7)))].sort();if(add){S.txUndo=snap;S.txLast={t:Date.now(),add,dup,how:how||'file',src:p.src||'',ms}}
+ save(true);
+ return {add,dup,ch,dropped:logN-S.log.length,ahead:ms.filter(y=>y>S.lastRoll),ms};
+}
+function txUndo(){
+ const u=S.txUndo;if(!u)return;const rm=new Set(u.added);S.tx=S.tx.filter(t=>!rm.has(t.id));S.txCov=u.cov;
+ u.cards.forEach(s=>{const c=getCard(s.id);if(!c)return;['spend','lastSpend','lastMet','thisMet','tierDone'].forEach(f=>c[f]=s[f]);c.caps=s.caps;if(s.txAnn)c.txAnn=s.txAnn;else delete c.txAnn});
+ S.txUndo=null;S.txLast=null;save(true);closeSheet();render(true);toast('가져오기를 되돌렸습니다');
+}
+function txResult(r){
+ const cur=S.lastRoll,prev=prevYmOf(cur);
+ const rows=r.ch.map(({c,was,R})=>{
+  const lp=R[prev],cp=R[cur],nm=esc(c.name.replace(/\s*\(.*\)/,''));
+  const flip=!c.noReq&&c.req&&lp&&was.lm!==c.lastMet;
+  return `<div class="row"><span style="min-width:0;flex:1">${nm}<div class="sub">${lp?`${ymKo(prev)} ${man(lp.spend)}${c.noReq||!c.req?'':(c.lastMet?' ✅':' ❌ 미달')}`:''}${cp?` · ${ymKo(cur)} ${man(cp.spend)}`:''}</div></span>${flip?`<span class="bd ${c.lastMet?'on':'off'}">${ymKo(cur)} 혜택 ${c.lastMet?'ON':'OFF'}</span>`:''}</div>`}).join('');
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>🧾 결제 내역 반영 완료</h2>
+  <p>새 내역 <b>${r.add}건</b>${r.dup?` · 이미 있던 ${r.dup}건은 건너뜀`:''}${r.dropped?` · 직접 기록한 결제 ${r.dropped}건은 가져온 내역으로 대체`:''}</p>
+  ${r.ahead.length?`<div class="tip2">${r.ahead.map(ymKo).join(', ')} 내역은 월말 정산 후 이번 달로 계산됩니다.</div>`:''}
+  <div class="sub" style="margin:6px 0">지난달 실적 → 이번 달 혜택 ON/OFF, 이번 달 이용액·한도를 내역으로 다시 계산했습니다.</div>${rows}
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button class="btn r" onclick="txUndo()">↩ 되돌리기</button><button class="btn p" onclick="txMonth('${r.ms.slice(-1)[0]||cur}')">내역 보기</button></div>`);
+}
+function txPick(){
+ const i=document.createElement('input');i.type='file';i.accept='application/json,.json,text/plain';
+ i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{const r=txIngest(JSON.parse(await f.text()),'file');render(true);txResult(r)}catch(e){toast('가져오기 실패 — '+(e.message||'파일을 확인하세요'),1)}};
+ i.click();
+}
+function txBlock(){
+ txNorm();const ms=txMonths();
+ const L=S.txLast,auto=SY&&SY.cred&&S.ibx;
+ return `<section class="blk"><h2>🧾 결제 내역 <span class="sub">토스 화면 녹화 → 자동 반영</span></h2>
+  ${ms.length?`<div class="chips" style="margin-bottom:6px">${ms.slice(-6).reverse().map(y=>{const n=S.tx.filter(t=>t.d.slice(0,7)===y).length;return `<button class="chip" onclick="txMonth('${y}')">${ymKo(y)} · ${n}건</button>`}).join('')}</div>`:'<div class="sub" style="margin-bottom:6px">아직 가져온 내역이 없습니다.</div>'}
+  <div class="sub">${auto?'☁️ 자동 수신 켜짐 — Claude가 보낸 내역이 앱을 열 때 자동으로 들어옵니다.':'☁️ 동기화를 켜면 Claude가 보낸 내역이 자동으로 들어옵니다. 지금은 파일로 가져올 수 있습니다.'}${L?` · 마지막 반영 ${new Date(L.t).getMonth()+1}/${new Date(L.t).getDate()} (${L.add}건)`:''}</div>
+  <div class="bt" style="margin-top:6px"><button class="btn sm" onclick="txPick()">📥 파일 가져오기</button>${S.txUndo?'<button class="btn sm r" onclick="txUndoAsk()">↩ 마지막 가져오기 되돌리기</button>':''}</div></section>`;
+}
+function txUndoAsk(){openSheet(`<h2>마지막 가져오기 되돌리기</h2><p>마지막으로 들어온 내역 ${S.txUndo?S.txUndo.added.length:0}건을 지우고, 실적·한도를 그 전으로 돌립니다.</p><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn" onclick="closeSheet()">취소</button><button class="btn r" onclick="txUndo()">되돌리기</button></div>`)}
+function txMonthData(y){
+ const cur=S.lastRoll,out=[];
+ S.cards.forEach(c=>{if(!txCovers(y,c.id))return;const R=txRun(c);const r=R&&R[y];if(r&&(r.n||r.refund))out.push({c,r})});
+ return out.sort((a,b)=>b.r.total-a.r.total);
+}
+function txMonth(y){
+ const ms=txMonths();if(!ms.includes(y))y=ms[ms.length-1];if(!y){toast('가져온 내역이 없습니다',1);return}
+ const D=txMonthData(y),tot=D.reduce((a,x)=>a+x.r.total,0),earn=D.reduce((a,x)=>a+x.r.krw,0),by={};
+ D.forEach(({r})=>Object.entries(r.by).forEach(([k,v])=>{const b=by[k]||(by[k]={a:0,krw:0,n:0});b.a+=v.a;b.krw+=v.krw;b.n+=v.n}));
+ const out=S.tx.filter(t=>t.d.slice(0,7)===y&&!t.cx&&!t.rf&&txOut(t)).reduce((a,t)=>a+t.a,0),biz=S.tx.filter(t=>t.d.slice(0,7)===y&&t.b&&!t.cx&&!t.rf).reduce((a,t)=>a+t.a,0);
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>🧾 ${ymKo(y)} 결제 내역</h2>
+  <div class="chips" style="margin-bottom:8px">${ms.slice(-6).map(m=>`<button class="chip ${m===y?'on':''}" onclick="txMonth('${m}')">${ymKo(m)}</button>`).join('')}</div>
+  <div class="kpi"><div><b class="num" style="font-size:18px">${man(tot)}</b><span>사용 (${D.reduce((a,x)=>a+x.r.n,0)}건)</span></div><div><b class="num" style="font-size:18px;color:var(--grn)">${man(earn)}</b><span>적립·할인 추정</span></div>
+  <div><b class="num" style="font-size:18px;color:var(--blue)">${man(biz)}</b><span>업체 대금·업무 결제</span></div><div><b class="num" style="font-size:18px;color:var(--amber)">${man(out)}</b><span>실적 제외 추정</span></div></div>
+  <h3>카드별</h3>${D.map(({c,r})=>`<div class="row" onclick="txCard('${c.id}','${y}')" style="cursor:pointer"><span style="min-width:0;flex:1">${esc(c.name.replace(/\s*\(.*\)/,''))}<div class="sub">${r.n}건 · 실적 ${man(r.spend)}${c.noReq||!c.req?'':(r.spend>=c.req?' ✅':` ❌ ${man(c.req-r.spend)} 부족`)}${r.refund?` · 환불 ${man(r.refund)}`:''}</div></span><span class="num" style="text-align:right"><b>${man(r.total)}</b><div class="sub" style="color:var(--grn)">+${man(r.krw)}</div></span></div>`).join('')}
+  <h3>항목별</h3>${Object.entries(by).sort((a,b)=>b[1].a-a[1].a).map(([k,v])=>`<div class="row"><span>${SIT[k]?SIT[k].e+' '+SIT[k].l:k} <span class="sub">${v.n}건</span></span><span class="num"><b>${man(v.a)}</b> <span class="sub" style="color:var(--grn)">+${man(v.krw)}</span></span></div>`).join('')}
+  <div class="sub" style="margin-top:8px">적립·할인은 앱에 넣은 카드 조건으로 계산한 추정치입니다. 카드를 누르면 건별 내역이 나옵니다.</div>`);
+}
+function txCard(id,y){
+ const c=getCard(id);if(!c)return;const ms=txMonths().filter(m=>txCovers(m,id));if(!y||!ms.includes(y))y=ms[ms.length-1];
+ const R=txRun(c),r=R&&R[y];if(!r){toast('이 카드의 가져온 내역이 없습니다',1);return}
+ const bd=t=>[t.cx?'<span class="bd off">취소</span>':'',t.rf?'<span class="bd vio">환불</span>':'',!t.cx&&!t.rf&&txOut(t)?'<span class="bd warn">실적 제외</span>':'',t.b?`<span class="bd blue">${esc(t.l||'업무')}</span>`:'',t.us?'<span class="bd free">수정함</span>':''].join(' ');
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${esc(c.name.replace(/\s*\(.*\)/,''))}</h2>
+  <div class="chips" style="margin-bottom:8px">${ms.slice(-6).map(m=>`<button class="chip ${m===y?'on':''}" onclick="txCard('${id}','${m}')">${ymKo(m)}</button>`).join('')}<button class="chip" onclick="txMonth('${y}')">← 전체 카드</button></div>
+  <div class="kpi"><div><b class="num" style="font-size:18px">${man(r.spend)}</b><span>실적 인정 추정${c.noReq||!c.req?'':' / '+man(c.req)}</span></div><div><b class="num" style="font-size:18px;color:var(--grn)">${man(r.krw)}</b><span>적립·할인 추정</span></div></div>
+  ${r.caps.filter(p=>p.max).map(p=>`<div class="cap"><div class="t"><span>${esc(p.short||p.label)}</span><span class="num">${Math.round(p.used).toLocaleString('ko-KR')} / ${p.max.toLocaleString('ko-KR')} ${esc(p.unit)}</span></div><div class="bar ${barCls(p.used/p.max)}"><i style="width:${clamp(p.used/p.max,0,1)*100}%"></i></div></div>`).join('')}
+  <h3>항목별</h3>${Object.entries(r.by).sort((a,b)=>b[1].a-a[1].a).map(([k,v])=>`<div class="row"><span>${SIT[k]?SIT[k].e+' '+SIT[k].l:k} <span class="sub">${v.n}건</span></span><span class="num"><b>${man(v.a)}</b> <span class="sub" style="color:var(--grn)">+${won(v.krw)}</span></span></div>`).join('')}
+  <h3>건별 <span class="sub">누르면 항목·실적 포함 여부를 고칠 수 있어요</span></h3>
+  ${r.rows.slice().reverse().map(({t,krw})=>`<div class="row" onclick="txEdit('${t.id}')" style="cursor:pointer;padding:5px 0"><span style="min-width:0;flex:1">${SIT[txSid(t)]?SIT[txSid(t)].e:''} ${esc(t.m)} ${bd(t)}<div class="sub">${+t.d.slice(5,7)}/${+t.d.slice(8,10)}${t.fx?' · '+esc(t.fx):''}</div></span><span class="num" style="text-align:right;${t.cx?'text-decoration:line-through;opacity:.6':''}">${t.rf?'+':''}${won(t.a)}${krw?`<div class="sub" style="color:var(--grn)">+${won(krw)}</div>`:''}</span></div>`).join('')}`);
+}
+function txEdit(tid){
+ const t=S.tx.find(x=>x.id===tid);if(!t)return;const s=txSid(t),o=txOut(t);
+ openSheet(`<h2>${esc(t.m)}</h2><p class="sub">${t.d} · ${esc((getCard(t.c)||{}).name||'')} · <b class="num">${won(t.a)}</b>${t.fx?' · '+esc(t.fx):''}</p>
+  <h3>항목</h3><div class="chips">${SITS.map(x=>`<button class="chip ${x.id===s?'on':''}" onclick="txSet('${tid}','s','${x.id}')">${x.e} ${x.l}</button>`).join('')}</div>
+  ${t.cx||t.rf?'':`<label class="sw ${o?'':'on'}" style="margin:10px 0" onclick="txSet('${tid}','x',${o?0:1})"><i></i>실적·적립에 포함</label>`}
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="btn" onclick="txCard('${t.c}','${t.d.slice(0,7)}')">← 목록</button></div>`);
+}
+function txSet(tid,f,v){
+ const t=S.tx.find(x=>x.id===tid);if(!t)return;
+ if(f==='s'){if(v===t.s)delete t.us;else t.us=v}else{if(!!v===!!t.x)delete t.ux;else t.ux=v?1:0}
+ txApply();save(true);render(true);txEdit(tid);toast('고쳤습니다 · 실적·한도를 다시 계산했습니다');
+}
+function txCardLink(c){
+ txNorm();const n=S.tx.filter(t=>t.c===c.id).length;if(!n)return '';
+ const cur=S.lastRoll,R=txRun(c)||{},r=R[cur]||R[prevYmOf(cur)];
+ return `<h3>🧾 결제 내역</h3><div class="row"><span>${r?`${Object.entries(r.by).sort((a,b)=>b[1].a-a[1].a).slice(0,3).map(([k,v])=>(SIT[k]?SIT[k].e+' '+SIT[k].l:k)+' '+man(v.a)).join(' · ')}`:''}</span><button class="btn sm" onclick="txCard('${c.id}')">건별 보기 (${n}건)</button></div>`;
+}
+
+/* ---------- 자동 수신함: Claude가 이 기기 공개키로 암호화해 서버에 넣은 내역을 받아 반영 ---------- */
+const IBX_SALT='card-master-inbox',IBX_INFO='v1';
+async function ibxEnsure(){
+ if(!SY.cred)return;
+ if(!S.ibx||!S.ibx.pub||!S.ibx.priv){
+  const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+  S.ibx={pub:await crypto.subtle.exportKey('jwk',kp.publicKey),priv:await crypto.subtle.exportKey('jwk',kp.privateKey),t:Date.now()};save(true);
+ }
+ const pj=JSON.stringify({k:'cmibx1',pub:{kty:'EC',crv:'P-256',x:S.ibx.pub.x,y:S.ibx.pub.y}}),h=await shaHex(pj);
+ if(SM.ph!==h){const v=Math.max(Date.now(),(SM.rv.pub||0)+1);if(await syPut('pub',pj,v)){SM.ph=h;smSave()}}
+}
+async function ibxOpen(blob){
+ const o=JSON.parse(blob);if(o.k!=='cmibx1')throw new Error('kind');
+ const priv=await crypto.subtle.importKey('jwk',S.ibx.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ const epk=await crypto.subtle.importKey('jwk',o.epk,{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const bits=await crypto.subtle.deriveBits({name:'ECDH',public:epk},priv,256);
+ const hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
+ let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
+}
+async function ibxPull(docs){
+ const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
+ const C=SY.cred,g=await rpc('cardmaster_get',{p_owner:C.owner,p_wkey:C.wkey,p_docs:inn.map(([d])=>d).slice(0,8)});
+ if(g.status!=='ok')return;
+ let last=null;
+ for(const it of g.docs||[]){
+  if(it.b==='-'){SM.rv[it.d]=it.v;continue}
+  try{const p=await ibxOpen(it.b);last=txIngest(p,'auto')}catch(e){console.error(e);toast('받은 결제 내역을 열지 못했습니다 — Claude에게 다시 보내 달라고 해 주세요',1)}
+  SM.rv[it.d]=it.v;smSave();
+  try{await syPut(it.d,'-',it.v+1)}catch(e){}
+ }
+ smSave();
+ if(last){const show=()=>{const a=document.activeElement,typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');if(typing||$('#sheetbg').classList.contains('open')){setTimeout(show,1500);return}render(true);txResult(last)};show()}
 }
 
 /* =================== 결제 기록 =================== */
@@ -1693,16 +1877,17 @@ function syRun(force){
 }
 async function syCycle(force){
  SY.st='busy';paintSync();
- await syPull();
+ const docs=await syPull();
  await syPush();
+ try{await ibxEnsure();await ibxPull(docs)}catch(e){console.error(e)}
  SY.st='ok';SY.last=Date.now();SY.msg='';SY.lastPull=Date.now();paintSync();
 }
 async function syPull(){
  const C=SY.cred,r=await rpc('cardmaster_list',{p_owner:C.owner,p_wkey:C.wkey});
  if(r.status==='new')return;
  if(r.status!=='ok')throw new Error(r.status);
- const need=(r.docs||[]).filter(([d,v])=>v>(SM.rv[d]||0)).map(([d])=>d);
- if(!need.length)return;
+ const need=(r.docs||[]).filter(([d,v])=>!d.startsWith('in:')&&d!=='pub'&&v>(SM.rv[d]||0)).map(([d])=>d);
+ if(!need.length)return r.docs;
  need.sort((a,b)=>(a==='v:meta'?-1:b==='v:meta'?1:0));
  let changedState=false,changedVault=false,metaChanged=false;
  for(let i=0;i<need.length;i+=8){
@@ -1730,6 +1915,7 @@ async function syPull(){
   else if(vKey){try{await vLoad()}catch(e){}}
  }
  if(changedState||changedVault)syRepaint(changedState?'다른 기기의 변경 내용을 받았습니다':'');
+ return r.docs;
 }
 function syApplyState(d){
  SY.applying=true;
@@ -1857,6 +2043,7 @@ async function syActivate(cred,mode){
  }catch(e){SY.cred=null;SM={rv:{},sh:'',vh:{},da:0};smSave();throw e}
  await syKv('readwrite',st=>{st.put(cred,'cred')});smSave();
  syPending=null;SY.st='ok';SY.last=Date.now();SY.lastPull=Date.now();SM.da=0;
+ ibxEnsure().catch(e=>console.error(e));
  closeSheet();render(true);paintSync();toast(mode==='push'?'동기화를 켰습니다 · 이제 바뀔 때마다 자동 저장됩니다':'서버 내용을 받았습니다 · 이제 자동으로 맞춰집니다');
 }
 function syOffAsk(){
