@@ -358,6 +358,12 @@ details.dt .in-b{padding:2px 10px 10px}
 <div id="toast"></div>
 <input type="file" id="imp" accept="application/json,.json" class="hide" onchange="importJson(event)">
 
+<script>/* 안전장치: 본 스크립트가 못 뜨면 화면에 안내 + 새로 불러오기 버튼 */
+window.__cmErr=[];window.addEventListener('error',function(e){window.__cmErr.push((e&&e.message)||'오류')});
+window.addEventListener('load',function(){setTimeout(function(){if(typeof S!=='undefined')return;var d=document.createElement('div');
+d.style.cssText='position:fixed;inset:0;z-index:99999;background:#060a18;color:#eef3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:600 15px -apple-system,sans-serif';
+d.innerHTML='<div style="font-size:40px">⚠️</div><div>앱을 여는 중 문제가 생겼습니다.<br>저장된 내용은 그대로 있습니다.</div><button style="padding:12px 20px;border-radius:12px;border:0;background:#16e0c4;color:#04140f;font:800 15px sans-serif" onclick="location.replace(location.pathname+\'?v=\'+Date.now())">🔄 최신 버전으로 다시 열기</button><div style="font-size:11px;color:#9fb4ea;max-width:320px;word-break:break-all">'+(window.__cmErr[0]||'').replace(/</g,'&lt;')+'</div>';
+document.body.appendChild(d)},1500)});</script>
 <script>
 'use strict';
 /* =========================================================
@@ -1865,7 +1871,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-04f';
+const APPV='2026-12-05a';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
@@ -2407,7 +2413,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('online',()=>{if(SY.cred)syRun()});
 /* 🔄 새로고침: 새 버전이 올라와 있으면 빨간 점 표시, 누르면 캐시 없이 최신 버전으로 다시 엶 */
 let appNew=null;
-async function appCheck(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const APPV='2026-12-04f']+)'/);appNew=m&&m[1]!==APPV?m[1]:null;const b=$('#updBtn');if(b){b.classList.toggle('new',!!appNew);b.title=appNew?'새 버전이 있습니다':'현재 버전 '+APPV}}catch(e){}}
+async function appCheck(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(new RegExp('APP'+"V='([^']+)'"));appNew=m&&m[1]!==APPV?m[1]:null;const b=$('#updBtn');if(b){b.classList.toggle('new',!!appNew);b.title=appNew?'새 버전이 있습니다':'현재 버전 '+APPV}}catch(e){}}
 async function appUpdate(){const b=$('#updBtn');if(b)b.disabled=true;toast(appNew?'새 버전으로 바꾸는 중…':'새로 불러오는 중…');try{save(true)}catch(e){}
  try{if(SY.cred&&SY.t)await Promise.race([syRun(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
