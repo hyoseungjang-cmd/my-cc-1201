@@ -270,6 +270,71 @@ details.dt .in-b{padding:2px 10px 10px}
 @media(min-width:760px) and (max-width:1023px){.hdr .wrap{flex-wrap:wrap;row-gap:4px}.hdr .ctl{order:3;flex-basis:100%}}
 @media(min-width:760px){.hdr .seg{flex-wrap:nowrap}}
 @media(min-width:1280px){.mcol{column-count:3}.lay{grid-template-columns:minmax(360px,4fr) 8fr}}
+/* ===== 바우처 rev6 ===== */
+.vsum{background:linear-gradient(135deg,#111c48,#0a1131);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.vsum h2{font:700 16px var(--f-head);margin-bottom:8px}
+.vsum .kpi4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.vsum .kpi4 div{background:#0a1029;border-radius:11px;padding:6px 8px;min-width:0}
+.vsum .kpi4 b{display:block;font:800 17px var(--f-num)}.vsum .kpi4 span{font-size:11px;color:var(--sub)}
+.vsum .todo{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.vsum .todo a{display:flex;align-items:center;gap:6px;background:#2a0f22;border:1px solid #ff4f7b66;border-radius:20px;padding:3px 10px 3px 4px;font:600 12px var(--f-body);color:#ffd3de;cursor:pointer;max-width:100%}
+.vsum .todo a em{font:700 11px var(--f-num);color:var(--rose);font-style:normal}
+.cfa{--fw:62px;--fh:39px;width:var(--fw);height:var(--fh);border-radius:7px;flex:none;position:relative;overflow:hidden;box-shadow:0 3px 10px #0009,inset 0 1px 0 #ffffff40}
+.cfa::before{content:'';position:absolute;left:12%;top:34%;width:17%;height:22%;border-radius:2px;background:linear-gradient(135deg,#f6dc8b,#b8913a);opacity:.9}
+.cfa .cfl{position:absolute;left:7%;top:7%;right:6%;font:800 7.5px/1.1 var(--f-num);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfa .cfb{position:absolute;right:6%;bottom:6%;font:800 6.5px var(--f-num);letter-spacing:.4px;opacity:.85;text-transform:uppercase}
+.cfa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0000}
+.cfa img.rot{left:50%;top:50%;width:var(--fh);height:var(--fw);inset:auto;transform:translate(-50%,-50%) rotate(-90deg)}
+.cfa.hasimg::before,.cfa.hasimg .cfl,.cfa.hasimg .cfb{display:none}
+.cfa.mini{--fw:28px;--fh:18px;border-radius:4px}.cfa.mini .cfl,.cfa.mini .cfb{display:none}
+.vcd.open .cfa{--fw:88px;--fh:55px;border-radius:9px}.vcd.open .cfa .cfl{font-size:10px}.vcd.open .cfa .cfb{font-size:8.5px}
+.vgrid{display:block}
+.vcd{scroll-margin-top:calc(var(--hdr) + 8px);background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:7px;break-inside:avoid}
+.vcd.hot{border-color:#ff4f7b88;box-shadow:0 0 0 1px #ff4f7b22}
+.vcd .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer}
+.vcd .mid{flex:1;min-width:0}
+.vcd .nm{font:700 13.5px var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcd .ln{display:flex;align-items:center;gap:6px;margin-top:3px;min-width:0}
+.vcd .bar{flex:1;height:5px;border-radius:3px;background:#1c2756;overflow:hidden;max-width:110px;min-width:30px}.vcd .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--grn))}
+.vcd .ln small{font:600 11px var(--f-num);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vcd .rt{text-align:right;flex:none}
+.vcd .dd{display:inline-block;font:700 11px var(--f-num);padding:2px 7px;border-radius:10px;background:#16295a;color:#9cc4ff;white-space:nowrap}
+.vcd .dd.r{background:#3a0f22;color:#ff8fab}.vcd .dd.ok{background:#0e3326;color:var(--grn)}
+.vcd .left{font:800 13px var(--f-num);margin-top:3px;color:var(--amber)}.vcd .left.z{color:var(--grn)}
+.vcd .vbody{padding:0 10px 10px}
+.vcd .act{display:flex;flex-wrap:wrap;gap:5px;padding:7px 0;border-top:1px solid #1a2755}.vcd .act .b.dt{flex:1 1 128px}
+.vcd .b{border:1px solid #2c3c78;background:#111b44;color:var(--tx);border-radius:10px;padding:5px 8px;font:600 12px var(--f-body);text-decoration:none;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
+.vcd .act .b{flex:1 1 auto;justify-content:center;min-width:0}
+.vcd .b.g{background:linear-gradient(135deg,#14b8a0,#1fd17e);border:0;color:#04140f;font-weight:800;min-width:30px;justify-content:center}
+.vcd .b.dt input{background:none;border:0;color:var(--tx);font:600 12px var(--f-num);width:100%;min-width:0;padding:0}
+.vcd .estl{font-size:11.5px;color:var(--sub);margin:-2px 0 6px}
+.vcd .how{background:#0a1131;border:1px solid #1e2c5e;border-radius:11px;padding:7px 9px;margin-bottom:6px}
+.vcd .how b{font:700 12px var(--f-head);color:var(--teal)}
+.vcd .how ol{margin:4px 0 0 16px;padding:0;font-size:12px;color:#cdd9ff}.vcd .how li{margin:1px 0}
+.vcd .phs{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px}.vcd .phs a{font:600 11.5px var(--f-body);color:#9cc4ff;text-decoration:none}
+.vcd .cond{font-size:11px;color:var(--sub);margin:2px 0 4px}
+.vcd .sec{font:700 11.5px var(--f-head);color:var(--teal);margin:8px 0 2px;letter-spacing:.2px}
+.vcd .vr2{display:flex;align-items:center;gap:7px;padding:5px 0;border-top:1px solid #16214a}
+.vcd .vr2 .t{flex:1;min-width:0;font:600 12.5px var(--f-body);cursor:pointer}
+.vcd .vr2 .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400;font-size:11px;line-height:1.35;color:var(--sub)}
+.vcd .vr2.opt{flex-wrap:wrap}.vcd .vr2.opt .t{flex-basis:100%}
+.vcd .oc{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.vcd .sel{background:#111b44;border:1px solid #2c3c78;color:var(--tx);border-radius:9px;padding:5px 6px;font:600 12px var(--f-body);flex:1;min-width:0;max-width:100%}
+.vcd .tk{display:flex;gap:4px;flex:none}
+.vcd .tk span{min-width:30px;height:26px;padding:0 5px;border-radius:7px;display:grid;place-items:center;font:700 11px var(--f-num);border:1.5px dashed #3d58a8;color:#bcd0ff;background:#0b1438;position:relative;cursor:pointer;white-space:nowrap}
+.vcd .tk span.u{border-style:solid;border-color:#2be58c88;background:#0d3326;color:var(--grn)}
+.vcd .tk span.u::after{content:'✓';position:absolute;top:-6px;right:-5px;font-size:9px;background:var(--grn);color:#04140f;border-radius:50%;width:13px;height:13px;display:grid;place-items:center}
+.vcd .amt{font:800 12.5px var(--f-num);white-space:nowrap;min-width:34px;text-align:right}
+.vcd .dots{display:flex;gap:3px;flex-wrap:wrap;max-width:110px;justify-content:flex-end}.vcd .dots i{width:8px;height:8px;border-radius:50%;background:#26346a}.vcd .dots i.on{background:var(--vio)}
+.vcd .dots.c i.on{background:var(--amber)}
+.vcd .pl{font:700 12px var(--f-num);color:var(--vio);white-space:nowrap}.vcd .pl.c{color:var(--amber)}
+.vcd .cbar{width:60px;height:6px;border-radius:3px;background:#26346a;overflow:hidden;flex:none}.vcd .cbar i{display:block;height:100%;background:var(--amber)}
+.vcd .vr2.info .t{font-weight:500;color:#cdd9ff}
+.vcd .est{display:inline-flex;align-items:center;gap:4px;font:600 10.5px var(--f-body);color:var(--amber);background:#3a2a06;border-radius:6px;padding:1px 2px 1px 5px;margin-left:4px;vertical-align:1px}
+.vcd .ok2s{border:1px solid #22d39a66;background:#0c2a20;color:var(--grn);border-radius:5px;font:700 10px var(--f-body);padding:1px 5px;cursor:pointer}
+.vcd .vbody>.blk{margin:8px 0 0;padding:8px;background:#0a1131}
+@media(min-width:760px){.vgrid{column-count:2;column-gap:8px}}
+@media(min-width:1100px){.vgrid{column-count:3}}
 </style>
 </head>
 <body>
@@ -413,7 +478,7 @@ const CF_RULES=[
 
 /* ---------- 초기 카드 20종 ---------- */
 /* ---------- 카드 조건 2차 교정 (2026-12 공식 자료 대조) ---------- */
-const DATA_REV=5;
+const DATA_REV=6;
 const MON='monthly',ANN='annual';
 const CAP=(id,short,label,max,unit,rate,period,extra)=>Object.assign({id,short,label,max,used:0,unit,rate,period:period||MON},extra||{});
 const DEF2={
@@ -495,8 +560,7 @@ function migrateRev2(){
  const v9=S.vouchers.find(v=>v.id==='v09');if(v9&&!v9.used&&/10만 M포인트/.test(v9.name)){v9.verify=true;v9.tip='Ed.3는 바우처를 무료로 주는 게 아니라 적립한 M포인트를 1:1로 교환하는 방식으로 보입니다. 해당 없으면 삭제하세요.'}
  const v13=S.vouchers.find(v=>v.id==='v13');if(v13&&!v13.used&&/약 15만/.test(v13.name)){v13.name='연간 기프트 택1 (신세계상품권 15만 / 아시아나팩 / 호텔 식사권 / 여행 15만 할인)'}
  if(S.ui&&S.ui.sit==='delivery')S.ui.sit='online';
- if((S.dataRev||1)<4)migrateRev4();
- if((S.dataRev||1)<5)migrateRev5();
+ if((S.dataRev||1)<6)migrateRev6();
  S.dataRev=DATA_REV;
 }
 
@@ -642,7 +706,6 @@ function initVouchers(){
   V('v15','c19','연간 바우처',200000,'금액·만료일을 직접 확인해 수정하세요.','')
  ];
 }
-function initVouchers2(){const o=initVouchers().filter(v=>!VB[v.cardId]);o.forEach((v,i)=>{v.kind='v';v.ord=i;v.own=false});const f=[];Object.keys(VB).forEach(c=>f.push(...vbSeed(c)));return o.concat(f)}
 const SLOT3=[
  {id:'wine',n:'trendy WINE (고급 와인)',v:550000,d:'★☆☆☆☆',m:'특급호텔 소믈리에가 고른 와인. 브랜드는 컨시어지에서 확인, 금액은 공식 안내에 없음.'},
  {id:'hotel',n:'trendy HOTEL (특급호텔 멤버십)',v:850000,d:'★★☆☆☆',m:'더파르나스 · 롯데 트레비클럽 · 워커힐 프레스티지 클럽 오크 · 조선 클럽조선 VIP 골드 중 택1.'},
@@ -653,7 +716,8 @@ const SLOT3=[
 /* ---------- 상태 ---------- */
 let S=null;
 function freshState(){
- return {ver:VER,cards:initCards(),vouchers:initVouchers2(),vx:vbInitVx({}),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
+ const cs=initCards();cardFix6(cs);
+ return {ver:VER,cards:cs,vouchers:initVouchers2(),vx:vbInitVx({}),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
   ui:{tab:'rec',q:'',qSit:null,sit:'daily',amt:1000000,offOpen:false,flt:'all',vflt:'all',cf:['club1_upg','club1_1p1'],
       tr:{party:2,route:'B',seat:'prestige',air:'icn',nights:1},hv:'전체',hq:'',air:'ICN',sub:'valet',mq:'',vsub:'v',cflt:'un'}};
 }
@@ -891,7 +955,7 @@ function render(keep){
  const y=window.scrollY;
  paintHdr();
  const t=S.ui.tab;
- $('#app').innerHTML=t==='rec'?t1():t==='perf'?t2():t==='vch'?mcol(t3()):t==='trip'?mcol(t4()):(S.ui.sub==='valet'?t5():mcol(t5()));
+ $('#app').innerHTML=t==='rec'?t1():t==='perf'?t2():t==='vch'?(S.ui.vsub==='cp'?mcol(t3()):t3()):t==='trip'?mcol(t4()):(S.ui.sub==='valet'?t5():mcol(t5()));
  if(t==='rec')paintRec();
  if(keep)window.scrollTo(0,y);
 }
@@ -1188,7 +1252,7 @@ function doRoll(){
  S.vx=S.vx||{};const tFirst=target+'-01';
  S.cards.forEach(c=>{const x=S.vx[c.id];if(!x||!x.exp||x.exp>=tFirst)return;
   let e=new Date(x.exp+'T00:00:00');while(ymd(e)<tFirst)e=new Date(e.getFullYear()+1,e.getMonth(),e.getDate());x.exp=ymd(e);yr++;
-  S.vouchers.forEach(v=>{if(v.cardId!==c.id||v.yearly===false)return;v.used=false;if(v.kind==='opt')v.pick=-1;if(v.kind==='cnt')v.n=0;v.own=false;v.expiry=''});});
+  S.vouchers.forEach(v=>{if(v.cardId!==c.id||v.yearly===false||v.kind==='chk')return;v.used=false;if(Array.isArray(v.ua))v.ua=v.ua.map(()=>false);if(v.kind==='cnt'||(v.kind==='cap'&&!v.lim))v.n=0;if(v.logs&&v.logs.length){v.hist=(v.hist||[]).concat(v.logs);v.logs=[]}v.own=false;v.expiry=''});});
  S.log=[];S.lastRoll=target;if(Array.isArray(S.tx)&&S.tx.length)txApply();save(true);closeSheet();render();
  toast('정산 완료'+(yr?` · 카드 ${yr}장의 연간 한도·바우처를 새 연도로 갱신`:'')+(gap>=2?' · 지난달 실적 토글을 확인하세요':''));
 }
@@ -1199,181 +1263,282 @@ function t3(){
  const u=S.vhint.filter(d=>dday(d)<=30&&dday(d)>=0).length;
  return `<div class="chips" style="margin-bottom:10px"><button class="chip ${S.ui.vsub!=='cp'?'on':''}" onclick="S.ui.vsub='v';save();render()">🎁 카드 바우처</button><button class="chip ${S.ui.vsub==='cp'?'on':''}" onclick="S.ui.vsub='cp';save();render()">🔐 쿠폰 금고${u?' · 임박 '+u:''}</button></div>`+(S.ui.vsub==='cp'?cpTab():t3v());
 }
-/* =================== 🎁 카드별 바우처·연간 혜택 (2026-12 재조사) ===================
- k: v=1회용 쿠폰(한 장씩 체크) · opt=택1 옵션 · perk=이용할 때마다 받는 혜택(이용 기록) · cnt=횟수 혜택
- 유효기간은 카드 단위(S.vx[카드].exp) — 쿠폰에 날짜를 따로 넣으면 그 쿠폰만 예외(own) */
-const VB={
- c01:{basis:'카드 확정월 포함 12개월',cond:'발급 첫해 누적 400만원 · 2차년도부터 전년 3,600만원 이상 이용 시 연 1회',phone:'1577-6000',
-  rule:'권면 금액 이상 결제 1건당 1장만 쓰입니다. 현대카드 앱에서 「바우처 자동사용」을 켜 두면 결제할 때 자동으로 차감됩니다. 본인 카드 결제만 가능.',
-  items:[
-  ...[1,2,3].map(i=>({k:'v',n:'바우처Ⅰ 20만원권 '+'①②③'[i-1],v:200000,note:'트래블(국내 특급호텔·신라면세점·더현대트래블) · 쇼핑(메종 마르지엘라·뱅앤올룹슨·케이스티파이·올리브영 기프트카드 등)'})),
-  {k:'v',n:'바우처Ⅰ 10만원권',v:100000,note:'바우처Ⅰ 20만원권과 같은 사용처'},
-  ...[1,2,3].map(i=>({k:'v',n:'바우처Ⅱ 5만원권 '+'①②③'[i-1],v:50000,note:'쇼핑(한섬 편집샵·더한섬닷컴·무신사 엠프티·설화수·쌤소나이트) · 멤버십(네이버·코스트코)'})),
-  {k:'perk',n:'Fine Hotels + Resorts (FHR)',dv:250000,phone:'1660-3436',note:'숙박할 때마다: 2인 조식, $100 크레딧, 오후 4시 체크아웃, 정오 체크인·업그레이드(가능 시), Wi-Fi. 1박부터, 횟수 제한 없음(객실 3개까지). 전담센터 1660-3436으로 예약, 본인 카드로 전액 결제, 본인 투숙.'},
-  {k:'perk',n:'The Hotel Collection',dv:140000,note:'대상 호텔 연속 2박 이상 예약 시: $100 호텔 크레딧 + 객실 업그레이드(가능 시). 객실 3개까지.'},
-  {k:'cnt',n:'Be My Guest',max:3,unit:30000,note:'호텔·패밀리 레스토랑 6만원 이상 → 3만원, 호텔 델리 4만원 이상 → 2만원. 월 1회·연 3회, 본인만, 실물 카드 제시 후 요청.'},
-  {k:'cnt',n:'공항 리무진·철도 티켓',max:12,unit:15000,verify:1,note:'50만원 이상 본인 항공권(e티켓)을 탑승 1주일 안에 이 카드로 산 경우, 공항 출발 편도, 일 1회.'}
- ]},
- c04:{basis:'카드 발급월 기준 1년',cond:'연 1회 (제공 조건은 KB국민카드 확인)',phone:'1577-4300',exp:'2027-08-31',items:[
-  {k:'v',n:'동반자 항공권 +1',v:800000,note:'본인 항공권 발권 시 동반 1인 대한항공 왕복(이코노미·비즈니스). 국내·일본·중국·동남아 직항. 세금·유류할증료 별도. 국제선 1899-3982'},
-  {k:'v',n:'해외 좌석 승급',v:1000000,note:'이코노미→비즈니스, 비즈니스→퍼스트. 국제선 1899-3982'},
-  {k:'v',n:'여행 쿠폰',v:500000,verify:1,note:'하나투어 해외여행·호텔 3인 이상 예약 시 1인 여행경비 100만원 한도 현장 할인'},
-  {k:'v',n:'공연·영화 ①',v:150000,note:'CGV 씨네드쉐프 동반 1인 무료 또는 인터파크 공연 동반자 15만원 한도'},
-  {k:'v',n:'공연·영화 ②',v:150000,note:'①과 같음'}
- ]},
- c11:{basis:'발급 확정월 포함 12개월',cond:'보너스 마일: 발급 첫해 누적 100만원 · 2차년도부터 전년 3,600만원 이상 (연회비 납부 다음 달 적립)',phone:'1588-7300',
-  rule:'할인 쿠폰은 대한항공 홈페이지·앱에서 원화로 순수 운임 5만원 이상 결제 시. 마일리지 항공권·공동운항·유아 운임 제외, 다른 쿠폰과 중복 불가. 2장을 보유하셨다면 카드마다 따로 나오니 개수를 확인해 주세요.',
-  items:[
-  {k:'v',n:'연간 보너스 3만 마일',miles:30000,note:'스카이패스로 자동 적립'},
-  ...[1,2,3,4].map(i=>({k:'v',n:'국제선 직판 5만원 할인 쿠폰 '+'①②③④'[i-1],v:50000}))
- ]},
- c13:{basis:'연회비 청구 기준 1년',cond:'발급 첫해 20만원 · 2차년도부터 전년 300만원 이상 (+ 신청 전 3개월 이용)',phone:'1566-8357',items:[
-  {k:'opt',n:'Gift Option 택1',opts:[['롯데백화점 상품권 15만원',150000],['특급호텔 브런치 1인 식사권 3매',300000],['준오헤어 15만원 이용권',150000],['LG전자 18만원 이용권',180000]],note:'VIP 컨시어지 1566-8357로 신청(호텔 브런치는 15일 전). 신청 기간이 지나면 소급 불가.'}
- ]},
- c18:{basis:'이용권 발행일로부터 1년 (신세계 교환권은 6개월)',cond:'발급 첫해 20만원 · 2차년도부터 전년 300만원 이상',phone:'1544-7000',items:[
-  {k:'opt',n:'Gift Option 택1',opts:[['신세계 상품권 모바일 교환권 9만원',90000],['패밀리 레스토랑 이용권 11만원',110000],['LG전자 이용권 12만원',120000],['호텔 통합 이용권 11만원',110000],['마이신한포인트 7만점',70000]],note:'고객센터 1544-7000으로 신청, 취소·변경은 신청 당일만.'}
- ]},
- c10:{basis:'분기마다 (1~3월분은 4월 말 적립)',cond:'분기 중 일시불·할부 1,000만원 이상 이용 시 25,000포인트',phone:'1544-7000',
-  rule:'연간 기프트(바우처)는 없는 카드입니다.',items:[
-  {k:'cnt',n:'분기 보너스 25,000P',max:4,unit:25000,note:'분기 1,000만원 이상 이용한 분기마다 ＋ 하세요.'}
- ]},
- c17:{basis:'카드사 확인 필요',cond:'카드사 확인 필요',phone:'1588-8700',items:[
-  {k:'opt',n:'기프트 택1',verify:1,opts:[['신세계상품권 15만원',150000],['아시아나항공팩',150000],['호텔 식사권',150000],['삼성카드 여행 15만원 할인',150000]],note:'삼성카드 앱 → 혜택받기 → 내 카드 혜택 → THE 1 BIZ → 기프트옵션서비스'}
- ]},
- c05:{basis:'카드사 확인 필요',cond:'카드사 확인 필요',phone:'1566-1000',items:[
-  {k:'v',n:'연간 바우처 (최대 12만원 상당)',v:100000,verify:1,note:'구성·조건은 씨티카드 확인이 필요합니다.'}
- ]}
+/* =================== 🎁 카드별 바우처·연간 혜택 (rev6: 20장 공식 자료 재조사) ===================
+ k: v=쿠폰(장수만큼 ①②③ 티켓) · opt=택1 · perk=쓸 때마다(이용 기록) · cnt=횟수(회수율 포함)
+    cap=할인·한도형(쓴 만큼 기록, 남은 한도 표시, 회수율 제외) · chk=신청 여부만 체크 · info=상시 혜택 안내 */
+const CA={/* 카드 그림: [공식 이미지, 비슷하게 그린 배경, 글자, 글자색, 브랜드] */
+ c01:['https://www.hyundaicard.com/img/com/card/card_AMPTE2.png','linear-gradient(135deg,#f1f3f6,#bfc4cc 45%,#8e949f)','PLATINUM','#3b3f47','AMEX'],
+ c02:['','linear-gradient(135deg,#f5f7fa,#d5dbe4)','ASIANA Air 1.5','#3a4a63','shinhan'],
+ c03:['https://img1.kbcard.com/ST/img/cxc/kbcard/upload/img/product/09215_img.png','linear-gradient(135deg,#ffd34d,#ffb000)','Liiv Mate','#3a2a00','KB'],
+ c04:['https://img1.kbcard.com/ST/img/cxc/kbcard/upload/img/product/09010_img.png','linear-gradient(135deg,#2a2b30,#060607 70%)','BeV IX','#d9b26a','KB'],
+ c05:['','linear-gradient(135deg,#0d4f93,#002b5c 60%,#001a38)','PremierMiles','#e8eef8','citi'],
+ c06:['','linear-gradient(135deg,#2a46d6,#1428a0 60%,#0c1a6e)','BIZ iD BENEFIT','#ffffff','SAMSUNG'],
+ c07:['https://www.hanacard.co.kr/ATTACH/NEW_HOMEPAGE/images/cardinfo/card_img/14533.png','linear-gradient(135deg,#f3d68e,#bf9136 60%,#8a6418)','GOLD CLUB Ⅱ','#3d2a05','hana'],
+ c08:['https://www.hyundaicard.com/images/cardscommon/card_TGE3_LBY_b.png','linear-gradient(135deg,#0f8a66,#00694e 60%,#004433)','the Green','#e9fff6','HYUNDAI'],
+ c09:['','linear-gradient(135deg,#4a4d55,#2c2e33 60%,#16171a)','RPM Platinum#','#e6e8ec','shinhan'],
+ c10:['https://www.shinhancard.com/pconts/static/images/card/plate/ALXC6E_E5_v_f_s.webp','linear-gradient(135deg,#2b3d63,#1b2a4a 60%,#0e1729)','The CLASSIC-S','#e4e9f5','shinhan'],
+ c11:['https://www.hyundaicard.com/img/com/card/card_KALE2T4.png','linear-gradient(135deg,#1c3366,#0a1e42 65%)','the First','#d7e3ff','KOREAN AIR'],
+ c12:['https://img1.kbcard.com/ST/img/cxc/kbcard/upload/img/product/09293_img.png','linear-gradient(135deg,#3a3d42,#26282b)','coupang wow','#ffffff','KB'],
+ c13:['','linear-gradient(135deg,#b23a6a,#8e244d 55%,#5a1230)','The LADY BEST','#ffe3ee','shinhan'],
+ c14:['','linear-gradient(135deg,#4fd8d3,#2ac1bc 60%,#169a96)','배민 밥친구','#063a38','shinhan'],
+ c15:['https://www.wooricard-super.com/mo/images/new/main_card2.png','linear-gradient(135deg,#2a86cc,#0067ac 60%,#00467a)','카드의정석2 SUPER','#ffffff','WOORI'],
+ c16:['https://www.hanacard.co.kr/ATTACH/NEW_HOMEPAGE/images/cardinfo/card_img/02768.png','linear-gradient(135deg,#3b3b40,#141416 65%,#050505)','CLUB1','#cfd3da','hana'],
+ c17:['','linear-gradient(135deg,#3c3c42,#1c1c1e 60%,#0b0b0c)','THE 1 BIZ','#e9e9ee','SAMSUNG'],
+ c18:['https://www.shinhancard.com/pconts/static/images/card/plate/ALPAPE_E5_v_f_s.webp','linear-gradient(135deg,#2f5684,#1e3a5f 60%,#10223a)','CLASSIC+ SKYPASS','#e3eefc','shinhan'],
+ c19:['https://image.lottecard.co.kr/UploadFiles/ecenterPath/cdInfo/ecenterCdInfoP00492-A00492_nm1.png','linear-gradient(135deg,#e3eaf3,#9fb2c8 50%,#5f7591)','DIAMOND','#1d2a3c','LOTTE'],
+ c20:['https://m.hanacard.co.kr/images/travlog/global/img_credit_travlog.png','linear-gradient(135deg,#21b3ae,#009591 60%,#006a67)','travel log','#ffffff','hana']
 };
-VB.c07={basis:'카드 발급월 포함 12개월 (이후 12개월씩)',cond:'발급 첫해 50만원 · 2차년도부터 직전 1년 1,000만원 이상 이용',phone:'1800-1111',
- rule:'쓰지 않은 바우처는 기간이 지나면 소멸하고 이월되지 않습니다. 상품권·면세점 교환권은 발행일로부터 1년 안에 교환. 국내선 동반자는 대한항공·아시아나 같은 항공편 동반 1인, 본인 항공권을 이 카드로 전액 결제.',
- items:[{k:'opt',n:'프리미엄 바우처 택1',opts:[['국내선 동반자 무료 왕복 항공권',150000,1],['신세계면세점 선불카드 교환권 10만원',100000],['신세계상품권 교환권 10만원',100000]]}]};
-VB.c16={basis:'연회비 청구일 기준 1년',cond:'항공 특전: 전년도(연회비 청구일 기준 1년) 5,000만원 이상, 발급 첫해는 실적 무관 · 트렌디 옵션: 이 카드로 국내외 일시불·할부 100만원 이상',phone:'1599-1177',
- rule:'항공 특전은 CLUB1 컨시어지(1599-1177, 평일 9~18시)로 본인 정상가 프레스티지(비즈니스) 왕복을 미리 예약하고, 항공권·유류할증료·공항이용료를 모두 이 카드로 결제해야 합니다. 일부만 카드 결제하거나 마일리지 항공권이면 불가. 한국 출발 대한항공 직항만(공동운항·여러 구간 연결 불가). 승급과 동반자는 동시에 못 씁니다(예: B노선 승급 1회 쓰면 동반자 신청 불가). 발권일 기준, 신청 기간이 지나면 소멸, 환불·양도 불가.',
- items:[{k:'opt',n:'항공 특전 택1',opts:[['일등석 승급 · A노선(미주·유럽·중동·오세아니아) 연 1회',1500000,1],['일등석 승급 · B노선(동남아·일본·중국) 연 3회',900000,1],['동반자 프레스티지(비즈니스) 무료 항공권 · 동남아·일본·중국 연 1회',800000,1]]}]};
-VB.c19={basis:'연회비 기준 1년',cond:'연 300만원 이상 이용(가족카드 포함) · 연회비 정상 납부 · 본인만 연 1회',phone:'1588-8100',
- rule:'입회 1년차는 Luxury 중에서만, 2년차부터 Luxury·Hotel·DutyFree 중 1개. 항공 특전(동반자·좌석 업그레이드·항공 할인)은 Special Gift와 택1입니다. 취소·품목 변경은 신청 당일만, 배송 2~4주. 바우처는 적힌 유효기간 안에 쓰고 연장 불가.',
- items:[{k:'opt',n:'Special Gift 또는 항공 특전 택1',opts:[['듀퐁 제품 교환권 30만원 (Luxury)',300000],['몽블랑 레더 벨트 (Luxury)',300000,1],['몽블랑 카드명함지갑 (Luxury)',300000,1],['사토리얼 여권지갑 (Luxury)',300000,1],['롯데호텔 객실 이용권 20만원',200000],['그랜드 워커힐 서울 객실 이용권 20만원',200000],['롯데호텔 F&B 이용권 15만원',150000],['그랜드 워커힐 서울 F&B 이용권 15만원',150000],['롯데면세점 이용권 15만원',150000],['항공: 동반자 무료 항공권',800000,1],['항공: 본인 좌석 업그레이드',1000000,1],['항공: 본인 항공 할인',200000,1]]},
-  {k:'v',n:'연 6,000만원 이상 이용 보너스 기프트카드 20만원',v:200000,note:'연 1회'}]};
-const VB_KEEP=[];
-/* 카드 실물 유효기간(연-월) → 그 달을 갱신 달로 보고 올해 바우처 마감일 계산 */
+function cardFace(cid,cls){const a=CA[cid]||['','linear-gradient(135deg,#33406b,#141c3a)',(getCard(cid)||{}).name||'','#fff',''];
+ return `<div class="cfa ${cls||''}" style="background:${a[1]}"><span class="cfl" style="color:${a[3]}">${esc(a[2])}</span><span class="cfb" style="color:${a[3]}">${esc(a[4])}</span>${a[0]?`<img src="${a[0]}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="cfImg(this)" onerror="this.remove()">`:''}</div>`}
+function cfImg(i){if(i.naturalWidth<40){i.remove();return}if(i.naturalHeight>i.naturalWidth*1.1)i.classList.add('rot');i.parentNode.classList.add('hasimg')}
+const VB={
+ c01:{basis:'카드 발급 확정월 포함 12개월',cond:'발급 첫해 누적 400만원(달성 2영업일 뒤 지급) · 2차년도부터 전년 3,600만원 이상(13개월째 지급) · Be My Guest·리무진은 전월 50만원 이상',
+  phone:'1577-6000',phones:[['FHR·THC 전담','1660-3436']],link:'https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=AMPTE2',
+  how:['조건을 채우면 모바일 바우처가 자동 지급 — 현대카드 앱 › 메뉴 › 혜택 안내 › 보유 바우처','「바우처 자동사용」을 켜 두면 권면 금액 이상 결제 1건에 1장씩 차감 (본인 카드만)','FHR·THC는 전담센터 1660-3436 예약 후 이 카드로 결제','호텔 골드 등급(힐튼·메리어트)은 멤버십 리워즈 홈페이지에서 직접 신청'],
+  items:[
+  {k:'v',n:'바우처Ⅰ 20만원권',v:200000,c:3,note:'호텔(JW메리어트 서울·파르나스·그랜드하얏트·포시즌스·롯데호텔 서울·조선 등) · 신라면세점 · 더현대트래블 · 쇼핑(마르지엘라·뱅앤올룹슨·케이스티파이·이노메싸·티노파이브·올리브영 기프트카드). FHR·THC·멤버십 혜택과 중복 불가'},
+  {k:'v',n:'바우처Ⅰ 10만원권',v:100000,c:1,note:'바우처Ⅰ 20만원권과 같은 사용처'},
+  {k:'v',n:'바우처Ⅱ 5만원권',v:50000,c:3,note:'한섬 편집샵·더한섬닷컴·쌤소나이트 온라인·무신사 엠프티·설화수 · 네이버·코스트코 멤버십'},
+  {k:'perk',n:'Fine Hotels + Resorts (FHR)',dv:250000,note:'숙박마다 2인 조식·$100 크레딧·레이트 체크아웃·업그레이드(가능 시)·Wi-Fi. 예약당 객실 3개까지'},
+  {k:'perk',n:'The Hotel Collection',dv:140000,note:'연속 2박 이상: $100 크레딧 + 업그레이드(가능 시)'},
+  {k:'cnt',n:'Be My Guest',max:3,unit:30000,note:'호텔·패밀리 레스토랑 6만원 이상 → 3만원, 호텔 델리 4만원 이상 → 2만원. 월 1회·연 3회, 실물 카드 제시'},
+  {k:'cnt',n:'공항 리무진·철도 티켓',max:12,unit:17000,est:1,note:'이 카드로 산 50만원 이상 항공권(e티켓) 제시. 리무진 6701·6702·6703·6705, 일 1회'},
+  {k:'chk',n:'호텔 멤버십 골드 등급 신청',note:'힐튼 아너스·메리어트 본보이 골드 — 직접 신청해야 적용'}]},
+ c03:{basis:'매년',cond:'전월 30만원 이상',phone:'1588-1688',link:'https://m.card-gorilla.com/card/detail/128',
+  how:['따로 신청 없음 — 예매·현장 결제 때 자동 할인'],items:[
+  {k:'cap',n:'맥스무비 영화 3,500원 할인',max:10,est:1,note:'일 2매·월 4매·연 10매 (블로그 출처)'},
+  {k:'cap',n:'롯데월드 종합이용권 50%',max:5,est:1,note:'월 2매·연 5매 (블로그 출처)'},
+  {k:'cap',n:'에버랜드 자유이용권 50%',max:10,est:1,note:'카드별 일 1매·연 10매 (블로그 출처)'}]},
+ c04:{basis:'카드 발급월 기준 1년 (지나면 소급·연장 불가)',cond:'신청일 현재 유효한 BeV IX 카드',phone:'1577-4300',phones:[['국제선·승급','1899-3982'],['여행센터(하나투어)','02-730-7600'],['콘도','1599-0335']],exp:'2027-08-31',
+  link:'https://www.banksalad.com/product/cards/CARD003799',
+  how:['항공: 국내선 1577-4300 · 국제선·승급 1899-3982로 예약하고 BeV IX로 본인 항공권 결제','여행 쿠폰: KB 여행센터(하나투어) 02-730-7600, 3인 이상 예약','영화·공연: CGV 씨네드쉐프 압구정 02-3446-0541 또는 인터파크 공연 예매','현장 결제 때 실물 카드 지참'],
+  items:[
+  {k:'v',n:'동반자 항공권 +1',v:800000,est:1,note:'동반 1인 대한항공 왕복(이코노미·비즈니스). 국내·일본·중국·동남아. 세금·유류할증료 본인 부담, 마일 적립 불가'},
+  {k:'v',n:'해외 좌석 승급',v:1000000,est:1,note:'이코노미→비즈니스, 비즈니스→퍼스트'},
+  {k:'v',n:'여행 쿠폰',v:1000000,note:'하나투어 해외여행·호텔 3인 이상 예약 시 1인 경비 최대 100만원 현장 할인'},
+  {k:'v',n:'공연·영화',v:150000,c:2,est:1,note:'장마다 택1: CGV 씨네드쉐프 동반 1인 무료 / 인터파크 공연 동반 무료(같은 등급)'},
+  {k:'cap',n:'제주 한국렌트카 24시간 무료',max:2,note:'48시간 이상 예약 시 24시간 요금 할인. 064-748-5005'},
+  {k:'cap',n:'소노펠리체 콘도 회원가',max:2,note:'매년 3월~다음 해 2월, 회당 2박·연 3박. 1599-0335'}]},
+ c05:{basis:'바우처 제공 월 포함 1년 (연장 불가)',cond:'첫해 30만원 이상 · 2차년도부터 연회비 납부 + 전년 300만원 이상 → 다음 달 지급',
+  phone:'1566-7787',phones:[['국내선 동반자','1566-7977'],['하나투어','02-725-8540'],['고객센터','1566-1000']],link:'https://www.citibank.co.kr/CrdPrdcAllc9600.act?PROD_CODE=080043',
+  rule:'⚠️ 카드 남은 유효기간이 1년 미만이면 바우처 대신 연회비 상당 씨티포인트가 나옵니다 — 카드 만료(2027.09) 전 재발급 시점을 확인하세요.',
+  how:['조건을 채우면 다음 달 문자·이메일로 바우처 자동 발송','사용처에서 프리미어마일 카드 + 문자/이메일 제시 (롯데면세점은 여권도)','국내선 동반자: 1566-7977 → 비회원(#) → 1번 → 2번','보너스 마일은 기간 종료 다음 달 10일 자동 적립'],
+  items:[
+  {k:'opt',n:'통합 바우처 택1',opts:[['웨스틴 조선 서울 레스토랑',120000],['국내선 동반자 무료 항공권',150000,1],['하나투어 해외여행 상품',120000],['JW메리어트 서울',120000],['롯데면세점 LDF PAY',100000],['CGV 씨네드쉐프 서울·부산',120000],['설화수 플래그십스토어',120000],['신세계 상품권',100000],['그랜드 조선 부산·제주 객실·레스토랑',100000]],note:'여러 개 쓰면 큰 1건 빼고 카드대금으로 청구'},
+  {k:'opt',n:'연간 사용액 보너스 마일',opts:[['연 5천만원 이상 → 1만 마일',0,0,10000],['연 1억원 이상 → 3만 마일',0,0,30000]],note:'일시불·할부·해외 합산(가족 포함). 대한항공 1:1 전환'},
+  {k:'cap',n:'인천공항 T1 플레이팅 무료 다이닝',max:12,note:'월 1회, 전월 30만원 이상. 주문 전 실물 카드 제시'}]},
+ c07:{basis:'첫해 발급월 포함 12개월 · 이후 12개월씩',cond:'첫해 50만원 · 2차년도부터 직전 1년 1,000만원 이상',phone:'1800-1111',phones:[['여행센터(동반자)','1599-4800'],['하나손해보험(홀인원)','1566-3000']],
+  link:'https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=17111',
+  how:['고객센터에서 바우처 선택 — 2년차부터는 전년 선택이 자동 유지, 바꾸려면 다음 해 시작 전 신청','국내선 동반자: 여행센터 1599-4800 (본인 항공권 이 카드로 전액 결제)','면세점 교환권: 오프라인 신세계면세점 안내데스크(여권·카드) / 상품권: 이마트 매장 — 발행 1년 안','쓰지 않은 바우처는 기간이 지나면 소멸'],
+  items:[
+  {k:'opt',n:'프리미엄 바우처 택1',opts:[['국내선 동반자 무료 왕복 항공권',150000,1],['신세계면세점 선불카드 10만원',100000],['신세계상품권 10만원',100000]]},
+  {k:'cap',n:'홀인원 축하금 50만원',max:1,note:'국내 18홀 정규 골프장, 남 119m·여 105m 이상 홀. 하나손해보험 1566-3000'}]},
+ c08:{basis:'교환일로부터 1년',cond:'무료 바우처 없음 — 쌓은 M포인트를 바우처로 교환',phone:'1577-6000',link:'https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=TGE3',
+  how:['현대카드 앱 › 메뉴 › 혜택 안내 › 보유 바우처 › the Green › 교환하기','10만 M포인트 → 10만원권, 교환 후 30일 안 취소 가능','사용처: 더현대트래블·PRIVIA(항공·호텔), 신라·그랜드하얏트·그랜드조선·파라다이스 호텔, 롯데·신라면세점'],
+  items:[{k:'cap',n:'the Green 바우처 교환 (10만원권)',max:10,note:'연 100만 M포인트까지. 포인트는 적립에서 이미 계산돼 회수율에 넣지 않습니다'}]},
+ c09:{basis:'매년 1~12월',cond:'공항 커피: 전월 1회 이상 이용',phone:'1544-7000',link:'https://www.shinhancard.com/pconts/html/card/apply/credit/1188292_2207.html',
+  rule:'출처가 신한 Platinum# 공통 안내라 RPM 카드에 그대로 있는지 카드 앱에서 확인하세요.',how:['따로 신청 없음 — 현장 제시·결제 시 자동'],items:[
+  {k:'cap',n:'인천공항 커피 2잔 무료',max:6,est:1,note:'월 1회·연 6회, 탑승권 + 카드 제시 (T1 커피빈·엔젤리너스 등, T2 던킨 등)'},
+  {k:'cap',n:'CGV·메가박스 예매 할인',max:15,est:1,note:'1.8만원 이상 3,000원 / 9천원 이상 1,500원, 월 6회·연 15회'},
+  {k:'cap',n:'테마파크 자유이용권 50%',max:3,est:1,note:'에버랜드·롯데월드·서울랜드 본인'},
+  {k:'cap',n:'캐리비안베이 30%',max:3,est:1,note:'본인 입장권'},
+  {k:'info',n:'특급호텔 레스토랑 10%·객실 할인',note:'국내 40여 곳, 횟수 제한 없음'}]},
+ c10:{basis:'분기마다',cond:'분기 일시불·할부 1,000만원 이상',phone:'1544-7000',link:'https://www.shinhancard.com/pconts/html/card/apply/premium/1196402_2205.html',
+  rule:'연간 기프트(바우처)는 없는 카드입니다.',how:['따로 신청 없음 — 분기 1,000만원 이상이면 마이신한포인트 자동 적립'],
+  items:[{k:'cnt',n:'분기 보너스 25,000P',max:4,unit:25000,note:'1,000만원 이상 쓴 분기마다 ＋'}]},
+ c11:{basis:'최초 발급 확정월 포함 12개월 (재발급해도 같음)',cond:'보너스 마일: 첫해 100만원 · 2차년도부터 전년 3,600만원 (가족 합산)',phone:'1588-7300',link:'https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=KALE2T4',
+  how:['보너스 마일은 스카이패스로 자동 적립 (대한항공 홈페이지에서 확인)','할인 쿠폰은 매년 발급 확정월 1일 자동 지급 → 대한항공 홈페이지·앱(한국어)에서 국제선 원화 결제 때 선택','순수 운임 5만원 이상, 항공권 1매당 1장(동반인 항공권도 가능). 마일리지 항공권·공동운항·유아 운임·다른 쿠폰과 중복 불가'],
+  items:[
+  {k:'v',n:'연간 보너스 3만 마일',miles:30000},
+  {k:'v',n:'국제선 직판 5만원 할인 쿠폰',v:50000,c:4}]},
+ c13:{basis:'연 1회',cond:'첫해 연회비 납부 + 20만원 · 2차년도부터 연회비 납부 + 신청 전 3개월 이용',phone:'1566-8357',link:'https://www.shinhancard.com/pconts/html/card/apply/premium/1188297_2205.html',
+  how:['VIP 컨시어지 1566-8357로 전화 신청 → 모바일 또는 우편(약 1주) 수령','사용처에서 카드 + Gift 이용권 함께 제시','호텔 브런치는 이용 15일 전 신청'],
+  items:[
+  {k:'opt',n:'Gift Option 택1',opts:[['롯데백화점 상품권 15만원',150000],['특급호텔 브런치 1인 식사권 3매',300000,1],['준오헤어 15만원 + 트리트먼트 1회',150000],['LG전자 베스트샵 18만원',180000]],note:'브런치: 파크 하얏트 코너스톤·콘래드 SUT·앰배서더 풀만 더 킹스·파라다이스 부산 중 3매(동반 1인 이상). LG전자는 80% 이상 쓰면 잔액 환불'},
+  {k:'cap',n:'레스토랑·커피 20% 할인',max:6,note:'건당 최대 2만원, 월 2회·연 6회, 전월 20만원 이상'}]},
+ c16:{basis:'연회비 청구일 기준 1년',cond:'항공 특전: 전년(연회비 청구일 기준 1년) 5,000만원 이상, 첫해 무관 · 트렌디 옵션: 이 카드로 100만원 이상',phone:'1599-1177',
+  link:'https://m.hanacard.co.kr/mobile_web/lms/club1/index_club1_200.jsp',
+  rule:'항공 특전은 본인 정상가 프레스티지 왕복을 컨시어지로 예약하고 항공권·유류할증료·공항이용료 전부를 이 카드로 결제. 마일리지 항공권·일부 결제 불가, 한국 출발 대한항공 직항만. 승급과 동반자는 동시 사용 불가, 발권일 기준.',
+  how:['CLUB1 컨시어지 1599-1177 (평일 9~18시)로 항공 특전·트렌디 옵션 신청','신청 기간이 지나면 소멸, 환불·양도 불가'],
+  items:[
+  {k:'opt',n:'항공 특전 택1',opts:[['일등석 승급 · A노선(미주·유럽·중동·오세아니아) 연 1회',1500000,1],['일등석 승급 · B노선(동남아·일본·중국) 연 3회',900000,1],['동반자 프레스티지 무료 항공권 · 동남아·일본·중국 연 1회',800000,1]]},
+  {k:'cap',n:'기내면세점 10% 할인',lim:1000000,note:'대한항공 기내면세점, 할인액 기준 연 100만원 한도'},
+  {k:'cap',n:'홀인원 상금 200만원',max:1,note:'국내 골프장 연 1회'},
+  {k:'info',n:'특급호텔·해비치 제주 할인',note:'객실·식음료·그린피 할인, 횟수 제한 없음'}]},
+ c17:{basis:'신청일로부터 12개월',cond:'첫해 신청 전 50만원 · 2차년도부터 전년 600만원 + 신청 직전 3개월 안 이용',phone:'1588-8700',phones:[['삼성카드 여행','1688-8200']],
+  link:'https://www.banksalad.com/product/cards/CARD003807',
+  how:['삼성카드 앱 › 전체메뉴 › 혜택받기 › 내 카드 혜택 › THE 1 BIZ › 기프트옵션서비스 (또는 1588-8700)','신세계상품권: 12개월 안 신세계백화점·이마트·트레이더스 고객센터에서 카드 + 비밀번호','호텔 식사권: 문자 받은 뒤 레스토랑 예약 / 여행: 이용 1주 전 1688-8200','아시아나팩: 10영업일 안 마일 적립, 카운터·수하물 우대 1년'],
+  items:[
+  {k:'opt',n:'기프트 택1',opts:[['신세계상품권 15만원',150000],['아시아나항공팩 (1만 마일 + 1년 우대)',0,0,10000],['호텔 식사권 (신라스테이 4인 / 라세느·더파크뷰 등 2인)',150000],['삼성카드 여행 15만원 할인',150000]]},
+  {k:'cap',n:'인천공항 주차 1만원 할인',max:4,est:1,note:'주차요금 3만원 이상 결제 시'},
+  {k:'info',n:'특급호텔 레스토랑 할인',note:'할인율·조건 미확인'}]},
+ c18:{basis:'연 1회 (이용권은 발행일로부터 1년)',cond:'첫해 연회비 납부 + 20만원 · 2차년도부터 연회비 납부 + 전년 실적',phone:'1544-7000',link:'https://www.shinhancard.com/pconts/html/card/apply/premium/1187949_2205.html',
+  how:['고객센터 1544-7000 전화 신청 (취소·변경은 신청 당일만)','모바일 상품권은 문자로 받고 발행일로부터 1년 안 사용, 나눠 쓰기 가능'],
+  items:[
+  {k:'opt',n:'Gift Option 택1',opts:[['LG전자 이용권 12만원',120000],['신세계 상품권 모바일 교환권 9만원',90000],['패밀리 레스토랑 이용권 11만원',110000],['호텔 통합 이용권 11만원',110000],['마이신한포인트 7만점',70000]]},
+  {k:'cap',n:'스타벅스 결제일 할인',max:6,est:1,note:'월 1회·연 6회, 전월 30만원 이상'}]},
+ c19:{basis:'연회비 기준 1년',cond:'연 300만원 이상(가족 포함) · 연회비 정상 납부 · 본인 연 1회',phone:'1588-8100',link:'https://image.lottecard.co.kr/webapp/mediaquerie/html/spgift/personal/view_05.html',
+  rule:'구형(연회비 30만원): 입회 1년차는 Luxury만, 2년차부터 Luxury·Hotel·DutyFree 중 1개. 항공 특전은 Special Gift와 택1.',
+  how:['롯데카드 고객센터 1588-8100 또는 스페셜 기프트 안내로 신청 (실적 반영 1~7일)','배송 2~4주, 취소·변경은 신청 당일만, 양도·재발행·연장 불가'],
+  items:[
+  {k:'opt',n:'Special Gift 또는 항공 특전 택1',opts:[['듀퐁 제품 교환권 30만원 (Luxury)',300000],['몽블랑 레더 벨트 (Luxury)',300000,1],['몽블랑 카드명함지갑 (Luxury)',300000,1],['사토리얼 여권지갑 (Luxury)',300000,1],['롯데호텔 객실 20만원',200000],['그랜드 워커힐 서울 객실 20만원',200000],['롯데호텔 F&B 15만원',150000],['그랜드 워커힐 서울 F&B 15만원',150000],['롯데면세점 15만원',150000],['항공: 동반자 무료 항공권',800000,1],['항공: 본인 좌석 업그레이드',1000000,1],['항공: 본인 항공 할인',200000,1]]},
+  {k:'v',n:'연 6,000만원 이상 보너스 기프트카드',v:200000,note:'연 1회'},
+  {k:'info',n:'특급호텔 객실·F&B 5~50% 할인',note:'국내 20여 곳'}]}
+};
+const VB_NONE=['c02','c06','c12','c14','c15','c20'];
 const VB_CARDEXP={c01:'2028-02',c11:'2029-05',c05:'2027-09',c07:'2028-12',c16:'2028-01',c19:'2028-09',c17:'2029-01'};
 function vbCycleEnd(ym){const m=+ym.slice(5,7),t=ymd(today());let y=today().getFullYear()-1,e;do{e=ymd(new Date(y,m-1,0));y++}while(e<t);return e}
-function vbInitVx(vx){vx=vx||{};Object.keys(VB_CARDEXP).forEach(cid=>{const x=vx[cid]=vx[cid]||{};x.cardExp=x.cardExp||VB_CARDEXP[cid];if(!x.exp){x.exp=vbCycleEnd(VB_CARDEXP[cid]);x.est=true}});if(!vx.c04)vx.c04={exp:'2027-08-31'};return vx}
-function migrateRev5(){
- S.vx=vbInitVx(S.vx);
- ['c07','c16','c19'].forEach(cid=>{
-  if(S.vouchers.some(v=>String(v.id).startsWith(cid+'_')))return;
-  const oldUsed=S.vouchers.some(v=>v.cardId===cid&&!String(v.id).startsWith('w')&&v.used);
-  S.vouchers=S.vouchers.filter(v=>v.cardId!==cid||String(v.id).startsWith('w'));
-  const f=vbSeed(cid);if(oldUsed&&f[0])f[0].used=true;S.vouchers.push(...f);
- });
- const g=getCard('c07');if(g)g.fee=130000;
- const d=getCard('c19');if(d){d.issuer='롯데카드';if(d.deep)d.deep.caveat='Special Gift·항공 특전은 바우처 화면에 있습니다. 라운지 연 3회(가족 포함).'}
+function vbInitVx(vx){vx=vx||{};Object.keys(VB_CARDEXP).forEach(cid=>{const x=vx[cid]=vx[cid]||{};x.cardExp=x.cardExp||VB_CARDEXP[cid];if(!x.exp){x.exp=vbCycleEnd(VB_CARDEXP[cid]);x.est=true}});if(!vx.c04)vx.c04={exp:'2027-08-31'};if(!vx.c13||!vx.c13.exp)vx.c13=Object.assign(vx.c13||{},{exp:'2026-12-31'});return vx}
+const CARD_FIX6={c07:{fee:130000,bonus:'프리미엄 바우처 택1: 국내선 동반자 / 신세계면세점 10만 / 신세계상품권 10만'},c10:{fee:100000,bonus:'연간 기프트 없음 — 분기 1,000만원 이상 시 25,000P'},c15:{fee:30000},
+ c17:{fee:220000,bonus:'기프트 택1: 신세계 15만 / 아시아나팩 1만 마일 / 호텔 식사권 / 여행 15만'},c18:{fee:125000,bonus:'Gift Option 택1: LG 12만 / 신세계 9만 / 레스토랑·호텔 11만 / 포인트 7만'},
+ c19:{fee:300000,issuer:'롯데카드',bonus:'Special Gift(Luxury·Hotel·DutyFree) 또는 항공 특전 택1 · 연 6천만 기프트카드 20만'},
+ c04:{bonus:'동반자 항공권·해외 좌석 승급·하나투어 100만 할인·공연/영화 2장 (발급월 기준 1년)'},c05:{bonus:'통합 바우처 9종 택1(10~12만) · 연 5천만 1만 마일 / 1억 3만 마일'},
+ c08:{bonus:'무료 바우처 없음 — M포인트를 10만원권으로 교환(연 100만P)'},c13:{bonus:'Gift Option 택1: 롯데 15만 / 호텔 브런치 3매 / 준오헤어 15만 / LG 18만'}};
+function cardFix6(cards){(cards||[]).forEach(c=>{const f=CARD_FIX6[c.id];if(!f)return;if(f.fee!=null)c.fee=f.fee;if(f.issuer)c.issuer=f.issuer;if(f.bonus&&c.deep)c.deep.bonus=f.bonus})}
+const vbKey=s=>String(s||'').replace(/[①②③④⑤\s()]/g,'').replace(/[·.,]/g,'');
+function vbSeed(cid){
+ const d=VB[cid];if(!d)return [];
+ return d.items.map((it,i)=>{const o={id:cid+'_'+i,cardId:cid,ord:i,kind:it.k,name:it.n,tip:it.note||'',yearly:true,verify:!!it.est||(it.opts||[]).some(x=>x[2]),value:it.v||0,used:false,own:false,expiry:''};
+  if(it.k==='v'){o.cnt=it.c||1;o.ua=Array(o.cnt).fill(false);if(it.miles)o.miles=it.miles}
+  if(it.k==='opt'){o.opts=it.opts;o.pick=-1}
+  if(it.k==='perk'){o.dv=it.dv||0;o.logs=[]}
+  if(it.k==='cnt'){o.max=it.max;o.unit=it.unit||0;o.n=0}
+  if(it.k==='cap'){if(it.lim){o.lim=it.lim;o.logs=[]}else{o.max=it.max||1;o.n=0}}
+  return o});
 }
+function initVouchers2(){const f=[];Object.keys(VB).forEach(c=>f.push(...vbSeed(c)));return f}
+function migrateRev6(){
+ if(!Array.isArray(S.vouchers))S.vouchers=[];
+ S.vx=vbInitVx(S.vx);cardFix6(S.cards);
+ const old=S.vouchers,keep=old.filter(v=>String(v.id).startsWith('w')||!VB[v.cardId]&&!VB_NONE.includes(v.cardId));
+ keep.forEach((v,i)=>{v.kind=v.kind||'v';if(v.ord==null)v.ord=100+i});
+ const fresh=[];Object.keys(VB).forEach(cid=>fresh.push(...vbSeed(cid)));
+ const legacy={v01:['c16','항공특전택1'],v03:['c01','*v'],v05:['c04','동반자항공권+1'],v06:['c11','연간보너스3만마일'],v08:['c05','통합바우처택1'],v10:['c07','프리미엄바우처택1'],v12:['c13','GiftOption택1'],v13:['c17','기프트택1'],v14:['c18','GiftOption택1'],v15:['c19','SpecialGift또는항공특전택1']};
+ old.filter(o=>!String(o.id).startsWith('w')).forEach(o=>{
+  let tg=[];const L=legacy[o.id];
+  if(L)tg=fresh.filter(n=>n.cardId===L[0]&&(L[1]==='*v'?n.kind==='v':vbKey(n.name)===L[1]));
+  else{const k=vbKey(o.name);tg=fresh.filter(n=>n.cardId===o.cardId&&(vbKey(n.name)===k||(n.kind==='v'&&n.cnt>1&&k.startsWith(vbKey(n.name)))));
+   if(!tg.length&&o.cardId==='c05')tg=fresh.filter(n=>n.cardId==='c05'&&n.name==='통합 바우처 택1')}
+  tg.forEach(n=>{
+   if(n.kind==='v'&&o.used){const j=n.ua.indexOf(false);if(j>=0)n.ua[j]=true;if(L&&L[1]==='*v')n.ua.fill(true)}
+   if(n.kind==='opt'){if(o.used)n.used=true;if(o.pick>=0&&o.opts&&o.opts[o.pick]){const lb=o.opts[o.pick][0],j=n.opts.findIndex(x=>x[0]===lb);if(j>=0)n.pick=j}}
+   if((n.kind==='cnt')&&o.n)n.n=Math.min(n.max,o.n);
+   if(n.kind==='perk'&&o.logs&&o.logs.length)n.logs=o.logs;
+   if(o.own&&o.expiry){n.own=true;n.expiry=o.expiry}
+   if(o.verify===false&&n.verify&&vbKey(o.name)===vbKey(n.name))n.verify=false;
+  });
+ });
+ S.vouchers=keep.concat(fresh);
+}
+const vExp=v=>(v.own&&v.expiry)?v.expiry:((S.vx||{})[v.cardId]||{}).exp||'';
+const vKind=v=>v.kind||'v';
+const vTk=v=>Array.isArray(v.ua)?v.ua:[!!v.used];
+const optVal=(v,i)=>{const o=(v.opts||[])[i];if(!o)return 0;return o[3]?o[3]*S.mile:(+o[1]||0)};
+function vDone(v){const k=vKind(v);if(k==='v')return vTk(v).every(Boolean);if(k==='opt')return !!v.used;return true}
+function vWorth(v){const k=vKind(v);
+ if(k==='v')return vTk(v).filter(Boolean).length*vVal(v);
+ if(k==='opt')return v.used&&v.pick>=0?optVal(v,v.pick):0;
+ if(k==='perk')return (v.logs||[]).reduce((a,l)=>a+(+l.v||0),0);
+ if(k==='cnt')return (+v.n||0)*(+v.unit||0);return 0}
+function vLeft(v){const k=vKind(v);
+ if(k==='v')return vTk(v).filter(x=>!x).length*vVal(v);
+ if(k==='opt')return v.used?0:(v.pick>=0?optVal(v,v.pick):Math.max(0,...(v.opts||[]).map((o,i)=>optVal(v,i))));
+ if(k==='cnt')return Math.max(0,(+v.max||0)-(+v.n||0))*(+v.unit||0);return 0}
+const vTodo=v=>(vKind(v)==='v'?vTk(v).filter(x=>!x).length:vKind(v)==='opt'&&!v.used?1:0);
+function vbOpen(id){S.ui.vopen=S.ui.vopen||{};S.ui.vopen[id]=!S.ui.vopen[id];save();render(true)}
+function vbGo(id){S.ui.vopen=S.ui.vopen||{};S.ui.vopen[id]=true;save();render(true);setTimeout(()=>{const e=document.getElementById('vc_'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function vbCardExp(id,val){S.vx=S.vx||{};S.vx[id]=Object.assign(S.vx[id]||{},{exp:val||'',est:false});save(true);render(true);toast(val?'카드 유효기간을 바꿨습니다':'유효기간을 지웠습니다')}
+function vItemExp(id,val){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(val){v.expiry=val;v.own=true}else{v.own=false;v.expiry=''}save(true);render(true)}
+function vTick(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(!Array.isArray(v.ua)){v.used=!v.used}else{v.ua[i]=!v.ua[i];v.used=v.ua.every(Boolean)}save(true);render(true)}
+function vPick(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.pick=+i;save(true);render(true)}
+function vOptUse(id){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(!v.used&&v.pick<0){toast('먼저 무엇을 받았는지 고르세요',1);return}v.used=!v.used;save(true);render(true)}
+function vCnt(id,d){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.n=clamp((+v.n||0)+d,0,+v.max||99);save(true);render(true)}
+function vChk(id){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.used=!v.used;save(true);render(true)}
+function vLogSheet(id){
+ const v=S.vouchers.find(x=>x.id===id);if(!v)return;const cap=vKind(v)==='cap';
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${esc(v.name)} ${cap?'사용 기록':'이용 기록'}</h2><p class="sub">${esc(v.tip||'')}</p>
+  <div class="grid2"><div class="fld"><label class="f">이용일</label><input class="in" type="date" id="lg_d" value="${ymd(today())}"></div>
+  <div class="fld"><label class="f">${cap?'할인받은 금액(원)':'받은 가치(원)'}</label><input class="in r" id="lg_v" inputmode="numeric" value="${(v.dv||0).toLocaleString('ko-KR')}"></div></div>
+  <div class="fld"><label class="f">메모</label><input class="in" id="lg_m" placeholder="예: 포시즌스 서울 2박"></div>
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeSheet()">취소</button><button class="btn g" onclick="vLogAdd('${id}')">기록</button></div>
+  ${(v.logs||[]).length?`<h3>지난 기록</h3>${v.logs.slice().reverse().map((l,i)=>`<div class="row"><span>${esc(l.d)} ${esc(l.m||'')}</span><span class="num">${won(+l.v||0)} <button class="btn sm r" onclick="vLogDel('${id}',${v.logs.length-1-i})">삭제</button></span></div>`).join('')}`:''}`);
+}
+function vLogAdd(id){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.logs=v.logs||[];v.logs.push({d:$('#lg_d').value||ymd(today()),v:parseInt($('#lg_v').value.replace(/[^0-9]/g,''),10)||0,m:$('#lg_m').value.trim()});save(true);closeSheet();render(true);toast('기록했습니다')}
+function vLogDel(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v||!v.logs)return;v.logs.splice(i,1);save(true);vLogSheet(id);render(true)}
 function vbOk(cid){const x=(S.vx||{})[cid];if(x)x.est=false;save(true);render(true);toast('확인 완료로 표시했습니다')}
 function vOk(id){const v=S.vouchers.find(x=>x.id===id);if(v)v.verify=false;save(true);render(true);toast('확인 완료로 표시했습니다')}
 function cardOk(id){const c=getCard(id);if(c){c.verify=false;c.pvVerify=false}save(true);render(true);toast('확인 완료로 표시했습니다')}
 const estB=(fn)=>`<span class="bd warn">⚠️ 추정</span> <button class="btn sm ok2" onclick="event.stopPropagation();${fn}">확인 완료</button>`;
-function vbSeed(cardId){
- const d=VB[cardId];if(!d)return [];
- return d.items.map((it,i)=>Object.assign({id:cardId+'_'+i,cardId,ord:i,used:false,yearly:true,verify:!!it.verify||(it.opts||[]).some(o=>o[2]),tip:it.note||'',name:it.n,value:it.v||0,kind:it.k||'v'},
-  it.miles?{miles:it.miles}:{},it.opts?{opts:it.opts,pick:-1}:{},it.k==='cnt'?{max:it.max,unit:it.unit||0,n:0}:{},it.k==='perk'?{dv:it.dv||0,logs:[]}:{},it.phone?{phone:it.phone}:{}));
+const estS=(fn)=>`<span class="est" onclick="event.stopPropagation()">⚠️ 추정 <button class="ok2s" onclick="event.stopPropagation();${fn}">확인 완료</button></span>`;
+function vbStat(c){
+ const items=S.vouchers.filter(v=>v.cardId===c.id),x=(S.vx||{})[c.id]||{};
+ const got=items.reduce((a,v)=>a+vWorth(v),0),left=items.reduce((a,v)=>a+vLeft(v),0),todo=items.reduce((a,v)=>a+vTodo(v),0);
+ const fee=+c.fee||0,dd=x.exp?dday(x.exp):null;
+ const capN=items.filter(v=>vKind(v)==='cap').length;
+ const nk=items.filter(v=>vKind(v)==='v'||vKind(v)==='opt');
+ let sub=todo?`남은 ${todo}장`:nk.length?'다 받음':'';
+ const pend=items.find(v=>vKind(v)==='opt'&&!v.used&&v.pick<0);if(pend)sub=pend.name.replace(/\s*택1$/,'')+' 미선택';
+ if(!sub)sub=capN?`할인·한도 ${capN}개`:'';
+ return {items,got,left,todo,fee,r:fee?got/fee:0,dd,exp:x.exp||'',est:!!x.est,cardExp:x.cardExp||'',sub,hot:dd!=null&&dd<=30&&todo>0}
 }
-function migrateRev4(){
- if(!Array.isArray(S.vouchers))S.vouchers=[];
- S.vx=S.vx||{};
- const old=S.vouchers,usedOld=id=>{const o=old.find(v=>v.id===id);return !!(o&&o.used)};
- const keep=old.filter(v=>!VB[v.cardId]||String(v.id).startsWith('w'));
- keep.forEach((v,i)=>{v.kind=v.kind||'v';if(v.ord==null)v.ord=String(v.id).startsWith('w')?100+i:i;if(v.expiry&&!/12-31$/.test(v.expiry)){v.own=true}else{v.own=false}});
- const fresh=[];Object.keys(VB).forEach(cid=>fresh.push(...vbSeed(cid)));
- const mark=(cid,f)=>fresh.filter(v=>v.cardId===cid&&f(v)).forEach(v=>v.used=true);
- if(usedOld('v03'))mark('c01',v=>v.kind==='v');
- if(usedOld('v06'))mark('c11',v=>v.miles);
- [['v12','c13'],['v14','c18'],['v13','c17'],['v08','c05'],['v10','c07'],['v01','c16'],['v15','c19']].forEach(([o,c])=>{if(usedOld(o))mark(c,()=>true)});
- S.vouchers=keep.concat(fresh);
- Object.keys(VB).forEach(cid=>{S.vx[cid]=S.vx[cid]||{};if(VB[cid].exp&&!S.vx[cid].exp)S.vx[cid].exp=VB[cid].exp});
+function vbRow(v,cexp){
+ const k=vKind(v),own=v.own&&v.expiry,warn=v.verify?' '+estS(`vOk('${v.id}')`):'',ownB=own?` <span class="dd ${dday(v.expiry)<=30?'r':''}">${esc(v.expiry.slice(2).replace(/-/g,'.'))}</span>`:'';
+ const nm=`<div class="t" onclick="editV('${v.id}')">${esc(v.name)}${ownB}${warn}${v.tip?`<small>${esc(v.tip)}</small>`:''}</div>`;
+ if(k==='v'){const tk=vTk(v);
+  return `<div class="vr2">${nm}<div class="tk">${tk.map((u,i)=>`<span class="${u?'u':''}" onclick="vTick('${v.id}',${i})">${tk.length>1?'①②③④⑤⑥'[i]||i+1:'✓'}</span>`).join('')}</div><div class="amt">${v.miles?(v.miles/10000)+'만M':man(vVal(v)*tk.length)}</div></div>`}
+ if(k==='opt'){const val=v.pick>=0?optVal(v,v.pick):0;
+  return `<div class="vr2 opt">${nm}<div class="oc"><select class="sel" onchange="vPick('${v.id}',this.value)"><option value="-1">— 고르기 —</option>${(v.opts||[]).map((o,i)=>`<option value="${i}" ${v.pick===i?'selected':''}>${esc(o[0])} (${o[3]?(o[3]/10000)+'만 마일':man(o[1])})</option>`).join('')}</select>
+   <div class="tk"><span class="${v.used?'u':''}" onclick="vOptUse('${v.id}')">${v.used?'받음':'받음?'}</span></div><div class="amt">${val?man(val):'-'}</div></div></div>`}
+ if(k==='perk'){const n=(v.logs||[]).length;
+  return `<div class="vr2">${nm}<span class="pl">${n?`${n}회 · ${man(vWorth(v))}`:'0회'}</span><button class="b g" onclick="vLogSheet('${v.id}')">＋</button></div>`}
+ if(k==='cnt'){const n=+v.n||0,m=+v.max||0;
+  return `<div class="vr2">${nm}<div class="dots">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><span class="pl">${n}/${m}</span><button class="b" onclick="vCnt('${v.id}',-1)">－</button><button class="b g" onclick="vCnt('${v.id}',1)">＋</button></div>`}
+ if(k==='cap'){
+  if(v.lim){const s=(v.logs||[]).reduce((a,l)=>a+(+l.v||0),0);return `<div class="vr2">${nm}<div class="cbar"><i style="width:${clamp(s/v.lim,0,1)*100}%"></i></div><span class="pl c">${man(s)} / ${man(v.lim)}</span><button class="b g" onclick="vLogSheet('${v.id}')">＋</button></div>`}
+  const n=+v.n||0,m=+v.max||0;return `<div class="vr2">${nm}${m<=12?`<div class="dots c">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`:''}<span class="pl c">${n}/${m}</span><button class="b" onclick="vCnt('${v.id}',-1)">－</button><button class="b g" onclick="vCnt('${v.id}',1)">＋</button></div>`}
+ if(k==='chk')return `<div class="vr2">${nm}<div class="tk"><span class="${v.used?'u':''}" onclick="vChk('${v.id}')">${v.used?'신청함':'신청?'}</span></div></div>`;
+ return `<div class="vr2 info">${nm}</div>`;
 }
-const vExp=v=>(v.own&&v.expiry)?v.expiry:((S.vx||{})[v.cardId]||{}).exp||'';
-const vKind=v=>v.kind||'v';
-function vWorth(v){/* 회수한 가치 */
- const k=vKind(v);
- if(k==='perk')return (v.logs||[]).reduce((a,l)=>a+(+l.v||0),0);
- if(k==='cnt')return (+v.n||0)*(+v.unit||0);
- if(k==='opt')return v.used&&v.pick>=0&&v.opts?v.opts[v.pick][1]:0;
- return v.used?vVal(v):0;
-}
-function vLeft(v){/* 아직 안 쓴 가치 */
- const k=vKind(v);
- if(k==='perk')return 0;
- if(k==='cnt')return Math.max(0,(+v.max||0)-(+v.n||0))*(+v.unit||0);
- if(k==='opt')return v.used?0:(v.pick>=0&&v.opts?v.opts[v.pick][1]:Math.max(0,...(v.opts||[]).map(o=>o[1])));
- return v.used?0:vVal(v);
-}
-function vbOpen(id,o){S.ui.vopen=S.ui.vopen||{};S.ui.vopen[id]=o;save()}
-function vbCardExp(id,val){S.vx=S.vx||{};S.vx[id]=Object.assign(S.vx[id]||{},{exp:val||'',est:false});save(true);render(true);toast(val?'카드 유효기간을 바꿨습니다':'유효기간을 지웠습니다')}
-function vItemExp(id,val){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(val){v.expiry=val;v.own=true}else{v.own=false;v.expiry=''}save(true);render(true)}
-function vPick(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.pick=+i;save(true);render(true)}
-function vCnt(id,d){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.n=clamp((+v.n||0)+d,0,+v.max||99);save(true);render(true)}
-function vLogSheet(id){
- const v=S.vouchers.find(x=>x.id===id);if(!v)return;
- openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${esc(v.name)} 이용 기록</h2><p class="sub">${esc(v.tip||'')}</p>
-  <div class="grid2"><div class="fld"><label class="f">이용일</label><input class="in" type="date" id="lg_d" value="${ymd(today())}"></div>
-  <div class="fld"><label class="f">받은 가치(원)</label><input class="in r" id="lg_v" inputmode="numeric" value="${(v.dv||0).toLocaleString('ko-KR')}"></div></div>
-  <div class="fld"><label class="f">메모 (호텔·박수 등)</label><input class="in" id="lg_m" placeholder="예: 포시즌스 서울 2박"></div>
-  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeSheet()">취소</button><button class="btn g" onclick="vLogAdd('${id}')">기록</button></div>
-  ${(v.logs||[]).length?`<h3>지난 기록</h3>${v.logs.slice().reverse().map((l,i)=>`<div class="row"><span>${esc(l.d)} ${esc(l.m||'')}</span><span class="num">${won(+l.v||0)} <button class="btn sm r" onclick="vLogDel('${id}',${v.logs.length-1-i})">삭제</button></span></div>`).join('')}`:''}`);
-}
-function vLogAdd(id){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.logs=v.logs||[];v.logs.push({d:$('#lg_d').value||ymd(today()),v:parseInt($('#lg_v').value.replace(/[^0-9]/g,''),10)||0,m:$('#lg_m').value.trim()});save(true);closeSheet();render(true);toast('이용 기록을 남겼습니다')}
-function vLogDel(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v||!v.logs)return;v.logs.splice(i,1);save(true);vLogSheet(id);render(true)}
-function vbGroup(c){
- const items=S.vouchers.filter(v=>v.cardId===c.id).sort((a,b)=>(a.ord||0)-(b.ord||0));if(!items.length)return '';
- const d=VB[c.id]||{},vx=(S.vx||{})[c.id]||{},cexp=vx.exp||'',dd=cexp?dday(cexp):null;
- const got=items.reduce((a,v)=>a+vWorth(v),0),left=items.reduce((a,v)=>a+vLeft(v),0),fee=+c.fee||0,r=fee?got/fee:0;
- const nLeft=items.filter(v=>(vKind(v)==='v'||vKind(v)==='opt')&&!v.used).length;
- const open=S.ui.vopen&&S.ui.vopen[c.id]!=null?S.ui.vopen[c.id]:nLeft>0;
- const nm=esc(c.name.replace(/\s*\(.*\)/,''));
- const ddTxt=x=>x==null?'':x<0?`<span class="bd off">만료 D+${-x}</span>`:x<=30?`<span class="bd off">D-${x}</span>`:`<span class="bd blue">D-${x}</span>`;
- let prevTip='';
- const row=v=>{const showTip=v.tip&&v.tip!==prevTip;prevTip=v.tip||'';const k=vKind(v),own=v.own&&v.expiry,ve=vExp(v),vd=ve?dday(ve):null,ph=v.phone?`<button class="btn sm" onclick="copy('${v.phone}','전화번호 복사')">📞</button>`:'';
-  const warn=v.verify&&!(vKind(v)==='opt'&&v.pick>=0&&v.opts&&!v.opts[v.pick][2])?' '+estB(`vOk('${v.id}')`):'';
-  if(k==='perk'){const n=(v.logs||[]).length,s=vWorth(v);
-   return `<div class="vi"><div class="vt"><span class="vn">🔁 ${esc(v.name)}${warn}</span><span class="num vr">${n?`${n}회 · <b style="color:var(--grn)">${man(s)}</b>`:'<span class="sub">기록 없음</span>'}</span></div>
-    <div class="sub">${esc(v.tip||'')}</div><div class="vb">${ph}<button class="btn sm g" onclick="vLogSheet('${v.id}')">＋ 이용 기록</button></div></div>`}
-  if(k==='cnt'){const n=+v.n||0,m=+v.max||0;
-   return `<div class="vi"><div class="vt"><span class="vn">🔢 ${esc(v.name)}${warn}</span><span class="num vr"><b>${n}</b> / ${m}회 <span class="sub">남음 ${Math.max(0,m-n)}</span></span></div>
-    <div class="sub">${esc(v.tip||'')}</div><div class="vb">${ph}<button class="btn sm" onclick="vCnt('${v.id}',-1)">－</button><button class="btn sm g" onclick="vCnt('${v.id}',1)">＋ 썼음</button></div></div>`}
-  const val=k==='opt'?(v.pick>=0&&v.opts?v.opts[v.pick][1]:0):vVal(v);
-  return `<div class="vi ${v.used?'used':''}"><div class="vt"><label class="ck"><input type="checkbox" ${v.used?'checked':''} onchange="vUse('${v.id}')"><span class="vn">${k==='opt'?'🎁':'🎟'} ${esc(v.name)}${warn}</span></label>
-    <span class="num vr">${v.miles?`<b>${(v.miles).toLocaleString('ko-KR')}M</b> <span class="sub">(${man(vVal(v))})</span>`:val?`<b>${man(val)}</b>`:'<span class="sub">선택 전</span>'}</span></div>
-   ${k==='opt'?`<select class="in sm" onchange="vPick('${v.id}',this.value)"><option value="-1">— 무엇을 받았는지 고르세요 —</option>${(v.opts||[]).map((o,i)=>`<option value="${i}" ${v.pick===i?'selected':''}>${esc(o[0])} (${man(o[1])}${o[2]&&v.verify?' ⚠️ 추정':''})</option>`).join('')}</select>`:''}
-   ${showTip?`<div class="sub">${esc(v.tip)}</div>`:''}
-   <div class="vb">${own?`<span class="sub">이 쿠폰만</span> <input type="date" class="in sm" value="${esc(v.expiry)}" onchange="vItemExp('${v.id}',this.value)"> ${ddTxt(vd)} <button class="btn sm" onclick="vItemExp('${v.id}','')">카드 날짜로</button>`:`<button class="btn sm" onclick="vItemExp('${v.id}','${cexp||ymd(today())}')">📅 날짜 따로</button>`}${ph}<button class="btn sm" onclick="editV('${v.id}')">수정</button></div></div>`};
- const sec=(t,arr)=>(prevTip='',arr.length)?`<div class="vs">${t}</div>${arr.map(row).join('')}`:'';
- return `<details class="blk vg" ${open?'open':''} ontoggle="vbOpen('${c.id}',this.open)"><summary><div class="vh"><span class="vhn">${nm}</span><span class="num sub">${nLeft?`남은 ${nLeft}장 · `:''}${man(left)} 남음</span></div>
-   <div class="bar ${r>=1?'':r>0?'w':'d'}" style="margin:5px 0 2px"><i style="width:${clamp(r,0,1)*100}%"></i></div>
-   <div class="sub">연회비 ${man(fee)} · 회수 <b style="color:var(--grn)">${man(got)}</b> (${(r*100).toFixed(0)}%)</div></summary>
-  <div class="vxr"><span>📅 유효기간</span><input type="date" class="in sm" value="${esc(cexp)}" onchange="vbCardExp('${c.id}',this.value)"> ${cexp?ddTxt(dd):'<span class="bd warn">날짜를 넣어 주세요</span>'} ${vx.est?estB(`vbOk('${c.id}')`):''}</div>
-  <div class="sub" style="margin:2px 0 6px">${vx.cardExp?`카드 만료 ${esc(vx.cardExp.replace('-','.'))} · `:''}기준: ${esc(d.basis||'카드사 확인')}${d.cond?` · 조건: ${esc(d.cond)}`:''}${d.phone?` · ☎ ${esc(d.phone)}`:''}</div>
-  ${d.rule?`<div class="tip2" style="margin-bottom:6px">${esc(d.rule)}</div>`:''}
-  ${sec('🎟 바우처 · 쿠폰',items.filter(v=>['v','opt'].includes(vKind(v))))}
-  ${sec('🔁 이용할 때마다 받는 혜택',items.filter(v=>vKind(v)==='perk'))}
-  ${sec('🔢 횟수 혜택',items.filter(v=>vKind(v)==='cnt'))}
+function vbCard(c){
+ const st=vbStat(c),d=VB[c.id]||{},open=!!(S.ui.vopen||{})[c.id];
+ const ddB=st.dd==null?'':st.todo===0&&st.items.some(v=>['v','opt'].includes(vKind(v)))?'<span class="dd ok">완료</span>':`<span class="dd ${st.dd<=30?'r':''}">${st.dd<0?'만료':'D-'+st.dd}</span>`;
+ const items=st.items.slice().sort((a,b)=>(a.ord||0)-(b.ord||0));
+ const sec=(t,arr)=>arr.length?`<div class="sec">${t}</div>${arr.map(v=>vbRow(v,st.exp)).join('')}`:'';
+ const ph=[[ '고객센터',d.phone]].concat(d.phones||[]).filter(p=>p[1]);
+ return `<div class="vcd ${open?'open':''} ${st.hot?'hot':''}" id="vc_${c.id}">
+ <div class="hd" onclick="vbOpen('${c.id}')">${cardFace(c.id)}
+  <div class="mid"><div class="nm">${esc(c.name.replace(/\s*\(.*\)/,''))}</div><div class="ln"><div class="bar"><i style="width:${clamp(st.r,0,1)*100}%"></i></div><small>회수 ${Math.round(st.r*100)}%${st.sub?' · '+esc(st.sub):''}</small></div></div>
+  <div class="rt">${ddB}<div class="left ${st.left?'':'z'}">${st.left?man(st.left):'0원'}</div></div></div>
+ ${open?`<div class="vbody">
+  <div class="act"><label class="b dt">📅 <input type="date" value="${esc(st.exp)}" onchange="vbCardExp('${c.id}',this.value)"></label>
+   ${d.phone?`<a class="b" href="tel:${d.phone.replace(/[^0-9]/g,'')}">📞 ${esc(d.phone)}</a>`:''}${d.link?`<a class="b" href="${d.link}" target="_blank" rel="noopener">🔗 안내</a>`:''}<button class="b" style="flex:0 0 auto" onclick="editV('','${c.id}')">＋</button></div>
+  ${st.est?`<div class="estl">이 날짜는 카드 만료월(${esc(st.cardExp.replace('-','.'))})로 계산한 값 ${estB(`vbOk('${c.id}')`)}</div>`:''}${!st.exp?'<div class="estl">📅 유효기간을 넣어 주세요 — 이 카드 쿠폰 전체에 적용됩니다</div>':''}
+  ${(d.how||[]).length?`<div class="how"><b>받는 방법</b><ol>${d.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>${ph.length>1?`<div class="phs">${ph.slice(1).map(p=>`<a href="tel:${p[1].replace(/[^0-9]/g,'')}">📞 ${esc(p[0])} ${esc(p[1])}</a>`).join('')}</div>`:''}</div>`:''}
+  <div class="cond">기준: ${esc(d.basis||'카드사 확인')}${d.cond?` · 조건: ${esc(d.cond)}`:''} · 연회비 ${man(st.fee)}</div>
+  ${d.rule?`<div class="tip2" style="margin:4px 0">${esc(d.rule)}</div>`:''}
+  ${sec('🎟 바우처 · 쿠폰 — 눌러서 사용 체크',items.filter(v=>['v','opt','chk'].includes(vKind(v))))}
+  ${sec('🔁 쓸 때마다',items.filter(v=>vKind(v)==='perk'))}
+  ${sec('🔢 횟수',items.filter(v=>vKind(v)==='cnt'))}
+  ${sec('🎯 할인·한도 (회수율 제외)',items.filter(v=>vKind(v)==='cap'))}
+  ${sec('📝 상시 혜택',items.filter(v=>vKind(v)==='info'))}
   ${c.id==='c16'&&typeof club1Block==='function'?club1Block():''}
-  <div class="vb" style="margin-top:6px"><button class="btn sm" onclick="editV('','${c.id}')">＋ 쿠폰 추가</button></div></details>`;
+ </div>`:''}</div>`;
 }
 function t3v(){
- const all=S.vouchers.filter(v=>getCard(v.cardId));
- const fees=S.cards.reduce((a,c)=>a+(+c.fee||0),0),got=all.reduce((a,v)=>a+vWorth(v),0),left=all.reduce((a,v)=>a+vLeft(v),0);
- const urg=all.filter(v=>['v','opt'].includes(vKind(v))&&!v.used&&vExp(v)&&dday(vExp(v))<=45).sort((a,b)=>vExp(a).localeCompare(vExp(b)));
- const noDate=S.cards.filter(c=>all.some(v=>v.cardId===c.id&&['v','opt'].includes(vKind(v))&&!v.used)&&!((S.vx||{})[c.id]||{}).exp);
+ const cards=S.cards.filter(c=>!VB_NONE.includes(c.id)&&S.vouchers.some(v=>v.cardId===c.id));
+ const sts=cards.map(c=>[c,vbStat(c)]);
+ const fees=sts.reduce((a,[c,s])=>a+s.fee,0),got=sts.reduce((a,[,s])=>a+s.got,0),left=sts.reduce((a,[,s])=>a+s.left,0),todo=sts.reduce((a,[,s])=>a+s.todo,0);
+ const soon=sts.filter(([,s])=>s.todo>0&&s.dd!=null&&s.dd<=45).sort((a,b)=>a[1].dd-b[1].dd);
+ const ord=sts.slice().sort((a,b)=>{const ka=a[1].hot?0:a[1].todo>0?1:2,kb=b[1].hot?0:b[1].todo>0?1:2;if(ka!==kb)return ka-kb;return (a[1].dd==null?9999:a[1].dd)-(b[1].dd==null?9999:b[1].dd)});
  const sel=S.ui.cf,hits=CF_RULES.filter(r=>r.p.every(x=>sel.includes(x)));
- return `<section class="blk"><h2>🎁 바우처·연간 혜택</h2>
-  <div class="kpi"><div><b class="num" style="font-size:18px">${man(fees)}</b><span>총 연회비</span></div><div><b class="num" style="font-size:18px;color:var(--grn)">${man(got)}</b><span>회수 (${fees?(got/fees*100).toFixed(0):0}%)</span></div>
-  <div><b class="num" style="font-size:18px;color:var(--amber)">${man(left)}</b><span>아직 안 쓴 것</span></div><div><b class="num" style="font-size:18px;color:${urg.length?'var(--rose)':'var(--grn)'}">${urg.length}</b><span>45일 안 만료</span></div></div>
-  ${urg.length?`<h3>⏰ 곧 만료</h3>${urg.map(v=>{const c=getCard(v.cardId),x=dday(vExp(v));return `<div class="row"><span style="min-width:0">${esc(v.name)} <span class="sub">${esc(c.name.replace(/\s*\(.*\)/,''))}</span></span><span class="bd ${x<=30?'off':'blue'}">${x<0?'만료':'D-'+x}</span></div>`}).join('')}`:''}
-  ${noDate.length?`<div class="tip2" style="margin-top:6px">📅 유효기간을 아직 안 넣은 카드: ${noDate.map(c=>esc(c.name.replace(/\s*\(.*\)/,''))).join(', ')} — 각 카드 묶음에서 날짜를 한 번만 넣으면 그 카드 쿠폰 전체에 적용됩니다.</div>`:''}
-  <div class="sub" style="margin-top:6px">⚠️ 추정은 공식 자료에 없어 계산·추정한 값입니다. 실제와 맞으면 「확인 완료」를 누르면 표시가 사라지고, 다르면 값을 고치면 됩니다.</div></section>
- ${S.cards.map(vbGroup).join('')}
+ const none=S.cards.filter(c=>VB_NONE.includes(c.id)).map(c=>esc(c.name.replace(/\s*\(.*\)/,'')));
+ return `<section class="vsum"><h2>🎁 바우처·연간 혜택</h2>
+  <div class="kpi4"><div><b style="color:var(--grn)">${fees?Math.round(got/fees*100):0}%</b><span>연회비 회수</span></div><div><b style="color:var(--amber)">${man(left)}</b><span>안 쓴 혜택</span></div>
+  <div><b style="color:${soon.filter(x=>x[1].dd<=30).length?'var(--rose)':'var(--grn)'}">${soon.filter(x=>x[1].dd<=30).length}</b><span>30일 안 마감</span></div><div><b>${todo}</b><span>받을 쿠폰</span></div></div>
+  ${soon.length?`<div class="todo">${soon.map(([c,s])=>`<a onclick="vbGo('${c.id}')">${cardFace(c.id,'mini')}${esc(c.name.replace(/\s*\(.*\)/,'').replace(/^(현대|신한|KB국민|하나|삼성|씨티|롯데)\s*/,''))} <em>D-${s.dd}</em></a>`).join('')}</div>`:''}
+ </section>
+ <div class="vgrid">${ord.map(([c])=>vbCard(c)).join('')}</div>
+ ${none.length?`<div class="sub" style="margin:2px 4px 10px">연간 혜택이 없는 카드: ${none.join(', ')}</div>`:''}
  <section class="blk"><h2>🚨 동시사용 불가 (충돌) 검사기</h2><div class="sub" style="margin-bottom:6px">같은 여정에 함께 쓰려는 혜택을 2개 이상 고르세요.</div>
   <div class="chips">${CF_ITEMS.map(x=>`<button class="chip ${sel.includes(x[0])?'on':''}" onclick="cfTg('${x[0]}')">${sel.includes(x[0])?'✓ ':''}${x[1]}</button>`).join('')}</div>
   ${sel.length<2?'<div class="tip2">2개 이상 선택하세요.</div>':hits.length?hits.map(r=>`<div class="alert"><b style="color:var(--rose)">🔴 동시 사용 불가</b> <span class="bd ${r.src==='명세'?'on':'warn'}">${r.src}</span><div style="margin:3px 0">${esc(r.why)}</div><div style="color:var(--grn);font-weight:600">💡 ${esc(r.fix)}</div></div>`).join(''):'<div class="tip2">✅ 알려진 충돌 규칙이 없습니다. (모든 조합을 보장하진 않으니 사용 전 카드사에 확인하세요)</div>'}</section>`;
@@ -1700,7 +1865,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-04e';
+const APPV='2026-12-04f';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
@@ -1773,8 +1938,9 @@ function saveV(id){
  const cid=$('#w_card').value,mx=Math.max(99,...S.vouchers.filter(x=>x.cardId===cid).map(x=>+x.ord||0));
  const v=id?S.vouchers.find(x=>x.id===id):{id:'w'+Date.now().toString(36),used:false,phone:'',kind:'v',ord:mx+1};
  const ex=$('#w_exp').value;
- Object.assign(v,{cardId:cid,name,value:parseInt($('#w_val').value.replace(/[^0-9]/g,''),10)||0,expiry:ex||'',own:!!ex,tip:$('#w_tip').value.trim(),yearly:$('#w_year').classList.contains('on'),verify:false});
- if(v.miles)delete v.miles;if(v.points)delete v.points;
+ const nv=parseInt($('#w_val').value.replace(/[^0-9]/g,''),10)||0,seeded=id&&!String(id).startsWith('w');
+ Object.assign(v,{cardId:seeded?v.cardId:cid,name,expiry:ex||'',own:!!ex,tip:$('#w_tip').value.trim(),yearly:$('#w_year').classList.contains('on')});
+ if(!seeded||(v.kind==='v'&&!v.miles))v.value=nv;if(!seeded){v.verify=false;if(v.miles)delete v.miles;if(v.points)delete v.points}
  if(!id)S.vouchers.push(v);save(true);closeSheet();render(true);toast('저장했습니다');
 }
 function delV(id){S.vouchers=S.vouchers.filter(v=>v.id!==id);save(true);closeSheet();render(true);toast('삭제했습니다')}
@@ -1793,7 +1959,7 @@ async function saveFile(name,mime,text){
 }
 function icsExport(){
  const ev=[];
- S.vouchers.filter(v=>['v','opt'].includes(v.kind||'v')&&!v.used&&vExp(v)&&dday(vExp(v))>=0&&getCard(v.cardId)).forEach(v=>ev.push(['바우처 만료: '+v.name+' ('+getCard(v.cardId).name+')',vExp(v),'v-'+v.id]));
+ S.vouchers.filter(v=>['v','opt'].includes(v.kind||'v')&&!vDone(v)&&vExp(v)&&dday(vExp(v))>=0&&getCard(v.cardId)).forEach(v=>ev.push(['바우처 만료: '+v.name+' ('+getCard(v.cardId).name+')',vExp(v),'v-'+v.id]));
  if(vItems)vItems.filter(x=>!x.used&&x.expiry&&dday(x.expiry)>=0).forEach(x=>ev.push(['쿠폰 만료: '+x.name+(x.amount?' '+man(x.amount):''),x.expiry,'c-'+x.id]));
  if(!ev.length){toast('알림을 만들 미사용 항목이 없습니다',1);return}
  const z=s=>s.replace(/-/g,''),e2=s=>String(s).replace(/([\;,])/g,'\\$1').replace(/\n/g,' ');
@@ -2241,7 +2407,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('online',()=>{if(SY.cred)syRun()});
 /* 🔄 새로고침: 새 버전이 올라와 있으면 빨간 점 표시, 누르면 캐시 없이 최신 버전으로 다시 엶 */
 let appNew=null;
-async function appCheck(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const APPV='([^']+)'/);appNew=m&&m[1]!==APPV?m[1]:null;const b=$('#updBtn');if(b){b.classList.toggle('new',!!appNew);b.title=appNew?'새 버전이 있습니다':'현재 버전 '+APPV}}catch(e){}}
+async function appCheck(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const APPV='2026-12-04f']+)'/);appNew=m&&m[1]!==APPV?m[1]:null;const b=$('#updBtn');if(b){b.classList.toggle('new',!!appNew);b.title=appNew?'새 버전이 있습니다':'현재 버전 '+APPV}}catch(e){}}
 async function appUpdate(){const b=$('#updBtn');if(b)b.disabled=true;toast(appNew?'새 버전으로 바꾸는 중…':'새로 불러오는 중…');try{save(true)}catch(e){}
  try{if(SY.cred&&SY.t)await Promise.race([syRun(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
  try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
