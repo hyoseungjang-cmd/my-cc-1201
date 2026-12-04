@@ -229,6 +229,7 @@ details.dt .in-b{padding:2px 10px 10px}
 .btn.sy{font-size:12px}.btn.sy.ok{color:var(--teal);border-color:#16e0c466}.btn.sy.busy{color:var(--blue)}.btn.sy.err{color:var(--amber);border-color:#ffc53d88}.btn.sy.off{color:#fff;background:linear-gradient(135deg,#1d4ed8,#0e7490);border-color:transparent}
 .hide{display:none!important}
 @media(min-width:720px){.grid3{grid-template-columns:repeat(6,1fr)}.kpi{grid-template-columns:repeat(4,1fr)}}
+.btn.upd{position:relative}.btn.upd.new{border-color:var(--grn);color:var(--grn)}.btn.upd.new::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 2px var(--bg,#070b1d)}
 .btn.tx small{color:var(--teal);font:600 10.5px var(--f-num)}
 @media(max-width:480px){.btn.tx .wl{display:none}}
 /* ===== 가로 넓은 화면 (아이폰 펼침·태블릿) ===== */
@@ -279,6 +280,7 @@ details.dt .in-b{padding:2px 10px 10px}
       <div style="display:flex;gap:6px">
         <button class="btn tx" id="txBtn" onclick="txQuick()">🧾 결제 내역</button>
         <button class="btn sy off" id="syncBtn" onclick="syncSheet()">☁️ 동기화 켜기</button>
+        <button class="btn upd" id="updBtn" onclick="appUpdate()" aria-label="새로고침">🔄</button>
         <button class="btn" onclick="bkSheet()" aria-label="백업">💾</button>
       </div>
     </div>
@@ -1698,7 +1700,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-04d';
+const APPV='2026-12-04e';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
@@ -2237,6 +2239,15 @@ document.addEventListener('visibilitychange',()=>{
  else if(Date.now()-SY.lastPull>20000)syRun();
 });
 window.addEventListener('online',()=>{if(SY.cred)syRun()});
+/* 🔄 새로고침: 새 버전이 올라와 있으면 빨간 점 표시, 누르면 캐시 없이 최신 버전으로 다시 엶 */
+let appNew=null;
+async function appCheck(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const APPV='([^']+)'/);appNew=m&&m[1]!==APPV?m[1]:null;const b=$('#updBtn');if(b){b.classList.toggle('new',!!appNew);b.title=appNew?'새 버전이 있습니다':'현재 버전 '+APPV}}catch(e){}}
+async function appUpdate(){const b=$('#updBtn');if(b)b.disabled=true;toast(appNew?'새 버전으로 바꾸는 중…':'새로 불러오는 중…');try{save(true)}catch(e){}
+ try{if(SY.cred&&SY.t)await Promise.race([syRun(),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+ try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
+ location.replace(location.pathname+'?v='+Date.now())}
+(()=>{const q=new URLSearchParams(location.search);if(q.has('v')){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('최신 버전입니다 ('+APPV+')'),600)}
+ setTimeout(appCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheck()})})();
 setInterval(()=>{if(SY.cred&&!document.hidden&&Date.now()-SY.lastPull>90000)syRun()},30000);
 
 function paintSync(){
