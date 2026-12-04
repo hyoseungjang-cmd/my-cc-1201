@@ -171,6 +171,9 @@ details.calc .split,details.calc .inf{margin-top:4px}
 .kpi span{font:600 var(--s) var(--f-body);color:var(--sub)}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1a2755;flex-wrap:wrap}
 .row:last-child{border-bottom:0}
+.pb{padding:6px 0 7px;border-bottom:1px solid #1a2755;cursor:pointer}.pb:last-of-type{border-bottom:0}
+.pb .pt{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}.pb .pn{min-width:0;font:600 var(--s) var(--f-body)}.pb .pr{white-space:nowrap}
+.pb .bar{height:5px}.bar.d.ok i{background:linear-gradient(90deg,#14b86a,var(--grn))}.pb .sub{margin-top:3px}
 .vc{border:1px solid var(--line);border-radius:12px;background:var(--s1);padding:9px 10px;margin-bottom:6px}
 .vc.used{opacity:.6}
 .vc.urgent{border-color:#ff4f7b88}
@@ -662,6 +665,9 @@ function tierCum(t,x){let u=0,prev=0;for(const [up,un] of t.steps){u+=Math.max(0
 function tierCapSpend(t){if(!t.cap)return Infinity;let u=0,prev=0;for(const [up,un] of t.steps){const seg=(up-prev)*un/t.per;if(u+seg>=t.cap)return prev+(t.cap-u)*t.per/un;u+=seg;prev=up}return Infinity}
 function tierF(t,x){const xc=tierCapSpend(t);return x<=xc?tierCum(t,x):t.cap+(x-xc)*(t.over||0)/t.per}
 function tierAcc(c){const t=tierOf(c);if(!t)return 0;return c.tierDone?Math.max(c.spend,tierCapSpend(t)):c.spend}
+let CALC_REAL=false;
+function tierGoal(c){const t=tierOf(c);if(!t)return 0;const xc=tierCapSpend(t),g=+c.tierGoal||0;return g>=1000000?g:xc}
+function tierAvg(t,G){return G>0?tierF(t,G)/G:0}
 function tierStepAt(t,x){for(const [up,un] of t.steps)if(x<up)return {up,un};return null}
 function capRem(p){const u=p.done?0:Math.max(0,p.max-p.used);return {u,s:p.rate?u/p.rate:0}}
 function capLine(c,p){const vp=vpOf(c);return `${p.period===ANN?'연':'월'} ${p.max.toLocaleString('ko-KR')}${p.unit} = 결제 ${man(p.max/p.rate)}까지 = 혜택 약 ${man(p.max*vp)}`}
@@ -672,10 +678,13 @@ function calc(c,sid,amt){
  for(const l of L){
   li++;if(!l)continue;const plus=li>=nb?'+':'';
   if(l.tier){
-   const t=l.tier,A=tierAcc(c),xc=tierCapSpend(t);units+=tierF(t,A+amt)-tierF(t,A);lays.push({k:'tier',t,A,xc,plus});
+   const t=l.tier,A=tierAcc(c),xc=tierCapSpend(t),G=tierGoal(c),avg=tierAvg(t,G);
+   if(CALC_REAL||A>=G)units+=tierF(t,A+amt)-tierF(t,A);
+   else{const wi=Math.min(A+amt,G)-A;units+=wi*avg+(A+amt>G?tierF(t,A+amt)-tierF(t,G):0)}
+   lays.push({k:'tier',t,A,xc,G,avg,plus});
    if(A>=xc){tierEx=true;parts.push(`월 ${t.cap.toLocaleString('ko-KR')}마일 한도 도달 → ${t.over?rtxt(c,{units:t.over,per:t.per}):'추가 적립 없음'}`)}
    else{
-    const st=tierStepAt(t,A);parts.push(`이번 달 누적 ${man(A)} → 지금 구간 ${rtxt(c,{units:st.un,per:t.per})}`);
+    const st=tierStepAt(t,A);parts.push(CALC_REAL||A>=G?`이번 달 누적 ${man(A)} → 지금 구간 ${rtxt(c,{units:st.un,per:t.per})}`:`목표 ${man(G)} 채우면 평균 ${rtxt(c,{units:+(avg*t.per).toFixed(2),per:t.per})} (지금 구간 ${rtxt(c,{units:st.un,per:t.per})} · 누적 ${man(A)})`);
     if(A+amt>xc+0.5)warns.push(`⚠️ 월 한도 초과 — 한도까지 결제 ${man(xc-A)}만 구간 적립`);
     else{if(st.up<xc&&A+amt<st.up)info.push(`다음 구간(${man(st.up)})까지 ${man(st.up-A-amt)}`);info.push(`한도(${man(xc)})까지 ${man(xc-A-amt)}`)}
    }
@@ -722,8 +731,8 @@ function goals(){
  const out=[];
  S.cards.forEach(c=>{
   const t=tierOf(c);
-  if(t){const A=tierAcc(c),xc=tierCapSpend(t),st=tierStepAt(t,Math.min(A,xc-1)),vp=vpOf(c);
-   out.push({c,kind:'tier',A,xc,st,t,done:A>=xc,rateNow:st?st.un/t.per*vp*100:0,rateOver:(t.over||0)/t.per*vp*100})}
+  if(t){const A=tierAcc(c),xc=tierCapSpend(t),G=tierGoal(c),st=tierStepAt(t,Math.min(A,xc-1)),vp=vpOf(c);
+   out.push({c,kind:'tier',A,xc,G,st,t,done:A>=xc,rateNow:st?st.un/t.per*vp*100:0,rateGoal:tierAvg(t,G)*vp*100,avgU:tierAvg(t,G)*t.per,rateOver:(t.over||0)/t.per*vp*100})}
   c.caps.filter(p=>p.goal).forEach(p=>{const ok=(c.sp&&Object.values(c.sp).some(s=>Array.isArray(s)&&s.some(l=>l.cap===p.id&&(l.last==null||lastOK(c,l.last)))));
    out.push({c,kind:'cap',p,ok,rm:capRem(p)})});
  });
@@ -732,18 +741,29 @@ function goals(){
 function goalBox(full){
  const g=goals();if(!g.length)return '';
  return `<section class="blk"><h2>🎯 이번 달 목표 <span class="sub">한도까지 이 카드로</span></h2>${g.map(x=>{
-  if(x.kind==='tier'){const r=clamp(x.A/x.xc,0,1),nm=x.c.name.replace(/\s*\(.*\)/,'');
-   const stepTxt=x.done?`<b style="color:var(--rose)">한도 도달</b> → ${x.t.over?'이후 '+x.rateOver.toFixed(1)+'%':'이후 적립 없음'}`:`지금 구간 <b style="color:var(--grn)">${x.rateNow.toFixed(2)}%</b>${x.st&&x.st.up<x.xc?` · 다음 구간(${man(x.st.up)})까지 ${man(x.st.up-x.A)}`:''}`;
-   return `<div class="cap"><div class="t"><span>${esc(nm)}${x.t.basis==='week'?' <span class="bd warn">주간 납부 기준</span>':''}</span><span class="num"><b>${man(x.A)}</b> / ${man(x.xc)}</span></div>
+  if(x.kind==='tier'){const r=clamp(x.A/x.G,0,1),nm=x.c.name.replace(/\s*\(.*\)/,''),gd=x.A>=x.G;
+   const stepTxt=x.done?`<b style="color:var(--rose)">한도 도달</b> → ${x.t.over?'이후 '+x.rateOver.toFixed(1)+'%':'이후 적립 없음'}`:`목표 채우면 평균 <b style="color:var(--grn)">${x.rateGoal.toFixed(2)}%</b> <span class="sub">(1,500원당 ${x.avgU.toFixed(2)}마일)</span> · 지금 구간 ${x.rateNow.toFixed(2)}%${x.st&&x.st.up<x.xc?` · 다음 구간(${man(x.st.up)})까지 ${man(x.st.up-x.A)}`:''}`;
+   return `<div class="cap"><div class="t"><span>${esc(nm)}${x.t.basis==='week'?' <span class="bd warn">주간 납부 기준</span>':''}</span><span class="num"><b>${man(x.A)}</b> / 목표 ${man(x.G)}</span></div>
     <div class="bar ${x.done?'d':r>=0.8?'w':''}"><i style="width:${r*100}%"></i></div>
-    <div class="sub" style="margin-top:3px">${stepTxt}${x.done?'':` · 한도까지 <b style="color:var(--amber)">${man(x.xc-x.A)}</b>`}</div>
-    ${full?`<div class="bt"><button class="btn sm" onclick="tierAdd('${x.c.id}',1000000)">+100만</button><button class="btn sm" onclick="tierAdd('${x.c.id}',5000000)">+500만</button>${x.c.tierDone?`<button class="btn sm" onclick="undoDone('${x.c.id}')">↩ 되돌리기</button>`:`<button class="btn sm r" onclick="markDone('${x.c.id}','daily')">🔴 한도 넘었음</button>`}</div>`:''}</div>`}
+    <div class="sub" style="margin-top:3px">${stepTxt}${x.done?'':gd?` · 목표 달성, 한도까지 <b style="color:var(--amber)">${man(x.xc-x.A)}</b>`:` · 목표까지 <b style="color:var(--amber)">${man(x.G-x.A)}</b>`}${Math.abs(x.G-x.xc)>1?` · 월 한도 ${man(x.xc)}`:''}</div>
+    ${full?`<div class="bt"><button class="btn sm" onclick="tierGoalSheet('${x.c.id}')">🎯 목표액</button><button class="btn sm" onclick="tierAdd('${x.c.id}',1000000)">+100만</button><button class="btn sm" onclick="tierAdd('${x.c.id}',5000000)">+500만</button>${x.c.tierDone?`<button class="btn sm" onclick="undoDone('${x.c.id}')">↩ 되돌리기</button>`:`<button class="btn sm r" onclick="markDone('${x.c.id}','daily')">🔴 한도 넘었음</button>`}</div>`:''}</div>`}
   const p=x.p,r=p.max?clamp(p.used/p.max,0,1):0;
   return `<div class="cap"><div class="t"><span>${esc(x.c.name.replace(/\s*\(.*\)/,''))} · ${esc(p.short)}</span><span class="num">남은 결제 <b>${man(x.rm.s)}</b></span></div>
    <div class="bar ${p.done||r>=1?'d':r>=0.8?'w':''}"><i style="width:${r*100}%"></i></div>
    <div class="sub" style="margin-top:3px">${esc(capLine(x.c,p))}${x.ok?'':' · <b style="color:var(--rose)">지난달 조건 미달로 이번 달 미적용</b>'}</div></div>`}).join('')}
   ${full?'':'<div class="sub" style="margin-top:4px">누적 금액은 결제 기록 버튼이나 실적·한도 탭에서 입력합니다.</div>'}</section>`;
 }
+function tierGoalSheet(id){
+ const c=getCard(id),t=tierOf(c);if(!t)return;const xc=tierCapSpend(t),vp=vpOf(c);
+ const pv=g=>`${man(g)} → 평균 ${(tierAvg(t,g)*vp*100).toFixed(2)}% (1,500원당 ${(tierAvg(t,g)*t.per).toFixed(2)}마일)`;
+ const marks=[...t.steps.map(s=>s[0]).filter(v=>v<xc),xc];
+ openSheet(`<h2>🎯 ${esc(c.name.replace(/\s*\(.*\)/,''))} 목표액</h2>
+  <p class="sub">이번 달 이 카드로 쓸 계획인 금액입니다. 추천 효율을 이 금액을 다 채웠을 때의 평균 적립률로 계산합니다.</p>
+  ${marks.map(g=>`<div class="row" style="cursor:pointer" onclick="tierGoalSet('${id}',${Math.round(g)})"><span>${pv(g)}</span>${Math.abs(tierGoal(c)-g)<1?'<span class="bd on">선택됨</span>':''}</div>`).join('')}
+  <div class="row"><input id="tg_in" type="number" inputmode="numeric" placeholder="직접 입력 (만원)" style="flex:1;min-width:0"><button class="btn sm p" onclick="tierGoalSet('${id}',(+document.getElementById('tg_in').value||0)*10000)">적용</button></div>
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeSheet()">닫기</button></div>`);
+}
+function tierGoalSet(id,g){const c=getCard(id);if(!c)return;if(!(g>=1000000)){toast('100만원 이상으로 넣어 주세요',1);return}const t=tierOf(c),xc=tierCapSpend(t);if(Math.abs(g-xc)<1)delete c.tierGoal;else c.tierGoal=Math.round(g);save(true);closeSheet();render(true);toast('목표액을 바꿨습니다 · 추천 효율을 다시 계산했습니다')}
 function tierAdd(id,w){const c=getCard(id);if(!c)return;c.spend+=w;if(!c.noReq&&c.req&&c.spend>=c.req)c.thisMet=true;save(true);render(true)}
 
 /* ---------- 검색 ---------- */
@@ -837,13 +857,13 @@ function pctOf(c,units){return units*vpOf(c)*100}
 function leftBlock(e){
  const c=e.c,cl=e.lays.filter(x=>x.k==='cap'),tl=e.lays.find(x=>x.k==='tier');
  if(tl){
-  const {t,A,xc}=tl,left=Math.max(0,xc-A),done=A>=xc,st=tierStepAt(t,Math.min(A,xc-1)),nowP=st?pctOf(c,st.un/t.per):0,overP=pctOf(c,(t.over||0)/t.per);
+  const {t,A,xc}=tl,left=Math.max(0,xc-A),done=A>=xc,st=tierStepAt(t,Math.min(A,xc-1)),nowP=st?pctOf(c,st.un/t.per):0,overP=pctOf(c,(t.over||0)/t.per),G=tl.G||xc,avgP=pctOf(c,tl.avg||0);
   const segs=[];let prev=0;for(const [up,un] of t.steps){const e2=Math.min(up,xc);if(e2>prev)segs.push({a:prev,b:e2,un});prev=up;if(up>=xc)break}
   const shade=k=>['#2a56c6','#3b7cf0','#4D9BFF','#16E0C4'][Math.min(k,3)];
   const bar=segs.map((g,k)=>{const w=(g.b-g.a)/xc*100,f=clamp((A-g.a)/(g.b-g.a),0,1)*100;return `<i style="flex:${w} 1 0"><b style="width:${f}%;background:${shade(k+4-segs.length)}"></b></i>`}).join('');
   const ticks=segs.map(g=>`<span style="flex:${(g.b-g.a)/xc*100} 1 0">${man(g.b)}</span>`).join('');
   const cls=done?'c-no':left/xc<=0.2?'c-lo':'c-ok';
-  return `<div class="lf"><div class="lb">${done?'이번 달 구간 한도 도달':`지금 ${nowP.toFixed(1)}% 구간 · 한도까지 더 쓸 수 있는 금액`}${t.basis==='week'?' · 한 주 납부 기준':''}</div>
+  return `<div class="lf"><div class="lb">${done?'이번 달 구간 한도 도달':A<G?`목표 ${man(G)} 채우면 평균 ${avgP.toFixed(2)}% (지금 구간 ${nowP.toFixed(1)}%) · 한도까지 더 쓸 수 있는 금액`:`지금 ${nowP.toFixed(1)}% 구간 · 한도까지 더 쓸 수 있는 금액`}${t.basis==='week'?' · 한 주 납부 기준':''}</div>
    <div class="bg ${cls}">${done?'소진':man(left)}<small>${done?'':'남음'}</small></div>
    <div class="sbar">${bar}</div><div class="ticks">${ticks}</div>
    <div class="ft">이번 달 누적 <b>${man(A)}</b>${st&&!done&&st.up<xc?` · 다음 구간까지 <b>${man(st.up-A)}</b>`:''}</div></div>
@@ -1005,7 +1025,7 @@ function t2(){
  const cs=S.cards,onN=cs.filter(c=>status(c)==='on').length,fr=cs.filter(c=>c.noReq).length,off=cs.filter(c=>status(c)==='off').length,nr=cs.filter(near).length;
  const f=S.ui.flt;
  const list=cs.filter(c=>f==='all'||(f==='free'&&status(c)==='free')||(f==='on'&&status(c)==='on')||(f==='off'&&status(c)==='off')||(f==='near'&&near(c)));
- return `${rollNag()}${goalBox(true)}${txBlock()}
+ return `${rollNag()}${perfBoard()}${goalBox(true)}${txBlock()}
  <section class="blk"><h2>이번 달 현황</h2>
   <div class="kpi"><div><b style="color:var(--grn)">${onN}</b><span>이번 달 혜택 ON (실적 충족)</span></div><div><b style="color:var(--teal)">${fr}</b><span>무실적 카드</span></div>
   <div><b style="color:var(--rose)">${off}</b><span>실적 미달 (OFF)</span></div><div><b style="color:var(--amber)">${nr}</b><span>한도 80% 이상 소진</span></div></div>
@@ -1013,6 +1033,23 @@ function t2(){
   <button class="btn a" style="width:100%;padding:9px" onclick="rollModal()">🗓️ 월말 정산: 이번 달 실적 → 다음 달 이월 & 월간 한도 초기화</button></section>
  <div class="chips" style="margin-bottom:10px">${[['all','전체('+cs.length+')'],['free','무실적('+fr+')'],['on','이번 달 혜택 ON('+onN+')'],['off','실적 미달('+off+')'],['near','한도 임박('+nr+')']].map(x=>`<button class="chip ${f===x[0]?'on':''}" onclick="setFlt('${x[0]}')">${x[1]}</button>`).join('')}</div>
  ${logBlock()}${list.map(cm).join('')||'<div class="tip2">해당하는 카드가 없습니다.</div>'}`;
+}
+function perfBoard(){
+ const nm=c=>esc(c.name.replace(/\s*\(.*\)/,'')),mon=+S.lastRoll.slice(5,7);
+ const R=[],free=[];
+ S.cards.forEach(c=>{const t=tierOf(c);
+  if(t){const G=tierGoal(c),A=tierAcc(c);R.push({c,tier:1,a:A,g:G,left:Math.max(0,G-A),met:A>=G,lbl:'목표'});return}
+  if(c.noReq||!c.req){free.push(c);return}
+  R.push({c,a:c.spend,g:c.req,left:Math.max(0,c.req-c.spend),met:c.spend>=c.req,lbl:'기준'})});
+ R.sort((x,y)=>(x.met-y.met)||(x.met?0:x.left-y.left)||x.c.name.localeCompare(y.c.name));
+ const nMet=R.filter(x=>x.met).length;
+ const row=x=>{const r=clamp(x.a/x.g,0,1),on=x.c.noReq||x.c.lastMet;
+  return `<div class="pb" onclick="showCard('${x.c.id}')"><div class="pt"><span class="pn">${nm(x.c)}${x.tier?' <span class="bd blue">구간형</span>':''}${on?'':' <span class="bd off">이번 달 OFF</span>'}</span>
+   <span class="num pr">${x.met?'<b style="color:var(--grn)">✅ 달성</b>':`<b style="color:var(--amber)">${man(x.left)}</b> 남음`}</span></div>
+   <div class="bar ${x.met?'d ok':r>=0.8?'w':''}"><i style="width:${r*100}%"></i></div>
+   <div class="sub">${man(x.a)} / ${x.lbl} ${man(x.g)}${x.met?(x.tier?'':` · ${mon%12+1}월 혜택 유지`):(x.tier?'':` · 못 채우면 ${mon%12+1}월 혜택 OFF`)}</div></div>`};
+ return `<section class="blk"><h2>📊 ${mon}월 실적 달성표 <span class="sub">${nMet}/${R.length}장 달성</span></h2>${R.map(row).join('')}
+  ${free.length?`<details style="margin-top:6px"><summary class="sub">실적 조건 없는 카드 ${free.length}장 · 이번 달 ${man(free.reduce((a,c)=>a+(+c.spend||0),0))}</summary>${free.map(c=>`<div class="row" onclick="showCard('${c.id}')" style="cursor:pointer;padding:4px 0"><span>${nm(c)}</span><span class="num">${man(c.spend)}</span></div>`).join('')}</details>`:''}</section>`;
 }
 function setFlt(v){S.ui.flt=v;save();render()}
 function barCls(r){return r>=1?'d':r>=0.8?'w':''}
@@ -1280,6 +1317,7 @@ const txSid=t=>t.us||t.s||'daily';
 const txOut=t=>t.ux!=null?!!t.ux:!!t.x;
 /* 한 카드의 한 달을 처음부터 다시 계산 (한도 스필오버·구간·지난달 조건 반영) */
 function txSim(c,y,lastSpend,ann){
+ CALC_REAL=true;try{
  const k=JSON.parse(JSON.stringify(c));k.lastSpend=lastSpend;k.spend=0;k.tierDone=false;
  k.caps.forEach(p=>{p.done=false;delete p.prevUsed;p.used=p.period==='monthly'?0:(ann[p.id]||0)});
  const list=S.tx.filter(t=>t.c===c.id&&t.d.slice(0,7)===y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.id<b.id?-1:1));
@@ -1297,6 +1335,7 @@ function txSim(c,y,lastSpend,ann){
  }
  const annOut={};k.caps.forEach(p=>{if(p.period!=='monthly')annOut[p.id]=p.used});
  return {spend:k.spend,caps:k.caps,krw,n,by,rows,refund,ann:annOut,total:list.filter(t=>!t.cx&&!t.rf).reduce((a,t)=>a+t.a,0)};
+ }finally{CALC_REAL=false}
 }
 function txMonths(){txNorm();return [...new Set(S.tx.map(t=>t.d.slice(0,7)))].sort()}
 const txCovers=(y,id)=>Array.isArray(S.txCov[y])&&S.txCov[y].includes(id);
