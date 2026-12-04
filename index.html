@@ -219,6 +219,44 @@ details.dt .in-b{padding:2px 10px 10px}
 .btn.sy{font-size:12px}.btn.sy.ok{color:var(--teal);border-color:#16e0c466}.btn.sy.busy{color:var(--blue)}.btn.sy.err{color:var(--amber);border-color:#ffc53d88}.btn.sy.off{color:#fff;background:linear-gradient(135deg,#1d4ed8,#0e7490);border-color:transparent}
 .hide{display:none!important}
 @media(min-width:720px){.grid3{grid-template-columns:repeat(6,1fr)}.kpi{grid-template-columns:repeat(4,1fr)}}
+.btn.tx small{color:var(--teal);font:600 10.5px var(--f-num)}
+@media(max-width:480px){.btn.tx .wl{display:none}}
+/* ===== 가로 넓은 화면 (아이폰 펼침·태블릿) ===== */
+@media(min-width:760px){
+ body{padding-bottom:0;padding-left:84px}
+ .wrap{max-width:none;padding:0 14px}
+ .hdr .wrap{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+ .hdr .top{display:contents}
+ .hdr .top>.brand{order:0;flex:none}
+ .hdr .ctl{order:1;margin-top:0;flex-wrap:nowrap;min-width:0}
+ .hdr .top>div:last-child{order:2;margin-left:auto;flex:none}
+ .tabbar{left:0;top:0;bottom:0;right:auto;width:84px;border-top:0;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 6px 10px calc(6px + env(safe-area-inset-left))}
+ .tabbar .in-w{display:flex;flex-direction:column;gap:6px;max-width:none}
+ .tabbar button{padding:9px 2px;font-size:10.5px;gap:4px;word-break:keep-all;text-align:center}
+ .tabbar button span{font-size:22px}
+ #toast{left:96px;bottom:16px}
+ main{padding-top:10px}
+ .lay{display:grid;grid-template-columns:minmax(330px,5fr) 7fr;gap:12px;align-items:start}
+ .lay>div{min-width:0}
+ .lay.stk>.cl{position:sticky;top:calc(var(--hdr) + 10px);max-height:calc(100vh - var(--hdr) - 20px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px;scrollbar-width:none}
+ .lay.stk>.cl::-webkit-scrollbar{display:none}
+ .lay .stick{position:static;padding:0 0 8px;background:none}
+ .lay .cl .grid3{grid-template-columns:repeat(3,1fr);gap:5px}
+ .lay .cl .sit{display:flex;align-items:center;gap:6px;padding:7px 8px;text-align:left;font-size:12px}
+ .lay .cl .sit span{display:inline;font-size:17px;margin:0}
+ .lay .cl .blk h3{margin-top:8px}
+ .cmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;align-items:start}
+ .cmg .cm{margin-bottom:0}
+ .mcol{column-count:2;column-gap:12px}
+ .mcol>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+ .mcol>.chips:first-child{column-span:all;margin-bottom:10px}
+ .sheetbg{align-items:stretch;justify-content:flex-end}
+ .sheet{max-width:560px;max-height:none;height:100%;border-radius:20px 0 0 20px;border-right:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:sl .2s ease-out}
+ @keyframes sl{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+}
+@media(min-width:760px) and (max-width:1023px){.hdr .wrap{flex-wrap:wrap;row-gap:4px}.hdr .ctl{order:3;flex-basis:100%}}
+@media(min-width:760px){.hdr .seg{flex-wrap:nowrap}}
+@media(min-width:1280px){.mcol{column-count:3}.lay{grid-template-columns:minmax(360px,4fr) 8fr}}
 </style>
 </head>
 <body>
@@ -227,6 +265,7 @@ details.dt .in-b{padding:2px 10px 10px}
     <div class="top">
       <div class="brand"><i></i><div class="bn">카드 마스터 <small id="hdrDate"></small></div></div>
       <div style="display:flex;gap:6px">
+        <button class="btn tx" id="txBtn" onclick="txQuick()">🧾 결제 내역</button>
         <button class="btn sy off" id="syncBtn" onclick="syncSheet()">☁️ 동기화 켜기</button>
         <button class="btn" onclick="bkSheet()" aria-label="백업">💾</button>
       </div>
@@ -813,17 +852,28 @@ function paintHdr(){
   <div style="display:inline-flex;align-items:center;gap:3px"><span class="lbl">1마일</span>
   <div class="seg">${[15,18,20,25].map(v=>`<button class="${S.mile===v?'on':''}" onclick="setMile(${v})">${v}</button>`).join('')}</div><span class="lbl">원</span></div>`;
  $('#tabs').innerHTML=TABS.map(t=>`<button class="${S.ui.tab===t.id?'on':''}" onclick="goTab('${t.id}')"><span>${t.e}</span>${t.l}</button>`).join('');
+ const tb=$('#txBtn');if(tb){const L=S.txLast,n=(S.tx||[]).length;tb.innerHTML=`🧾 <span class="wl">결제 내역</span>${L?` <small class="num">${new Date(L.t).getMonth()+1}/${new Date(L.t).getDate()}</small>`:n?'':' <small>없음</small>'}`}
  setTimeout(()=>document.documentElement.style.setProperty('--hdr',$('#hdr').offsetHeight+'px'),0);
 }
 function setConv(v){S.convert=v;save();refresh();toast(v?'아시아나 전환 ×0.82 적용 (카드 제휴마일 기준)':'10년 별도유지 1:1 적용')}
 function setMile(v){S.mile=v;save();refresh();toast('1마일 = '+v+'원으로 재계산')}
+function mcol(h){return `<div class="mcol">${h}</div>`}
+function txQuick(){
+ txNorm();const ms=txMonths(),L=S.txLast,auto=SY&&SY.cred&&S.ibx;
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>🧾 결제 내역</h2>
+  <div class="sub" style="margin-bottom:8px">${L?`마지막 반영 <b>${new Date(L.t).getMonth()+1}/${new Date(L.t).getDate()} ${String(new Date(L.t).getHours()).padStart(2,'0')}:${String(new Date(L.t).getMinutes()).padStart(2,'0')}</b> · 새 내역 ${L.add}건 · 전체 ${S.tx.length}건`:'아직 가져온 내역이 없습니다.'}</div>
+  <div class="tip2">📹 토스 화면 녹화를 <b>Claude 채팅</b>에 올리면, Claude가 분석해 ${auto?'이 앱으로 바로 보냅니다. 앱을 열면 자동으로 반영됩니다.':'보내 드립니다. ☁️ 동기화를 켜 두면 앱을 열 때 자동으로 반영됩니다.'}</div>
+  ${ms.length?`<h3>월별 보기</h3><div class="chips">${ms.slice(-12).reverse().map(y=>`<button class="chip" onclick="txMonth('${y}')">${ymKo(y)} · ${S.tx.filter(t=>t.d.slice(0,7)===y).length}건</button>`).join('')}</div>`:''}
+  <h3>카드별 보기</h3><div class="chips">${S.cards.filter(c=>S.tx.some(t=>t.c===c.id)).map(c=>`<button class="chip" onclick="txCard('${c.id}')">${esc(c.name.replace(/\s*\(.*\)/,''))}</button>`).join('')||'<span class="sub">없음</span>'}</div>
+  <div class="bt" style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="txPick()">📥 파일로 가져오기</button>${S.txUndo?'<button class="btn sm r" onclick="txUndoAsk()">↩ 마지막 가져오기 되돌리기</button>':''}${auto?'<button class="btn sm" onclick="closeSheet();syRun&&syRun();toast(\'새 내역 확인 중…\')">🔄 지금 새 내역 확인</button>':''}</div>`);
+}
 function goTab(t){S.ui.tab=t;save();render();window.scrollTo(0,0)}
 function refresh(){paintHdr();if(S.ui.tab==='rec'){paintRec()}else render(true)}
 function render(keep){
  const y=window.scrollY;
  paintHdr();
  const t=S.ui.tab;
- $('#app').innerHTML=t==='rec'?t1():t==='perf'?t2():t==='vch'?t3():t==='trip'?t4():t5();
+ $('#app').innerHTML=t==='rec'?t1():t==='perf'?t2():t==='vch'?mcol(t3()):t==='trip'?mcol(t4()):(S.ui.sub==='valet'?t5():mcol(t5()));
  if(t==='rec')paintRec();
  if(keep)window.scrollTo(0,y);
 }
@@ -834,7 +884,7 @@ function rollNag(){
  return `<div class="nag"><span>📅 달이 바뀌었어요. 마지막 정산: <b>${esc(S.lastRoll)}</b></span><button class="btn a sm" onclick="rollModal(true)">정산하기</button></div>`;
 }
 function t1(){
- return `
+ return `<div class="lay stk"><div class="cl">
  <div class="stick"><div class="search"><span>🔎</span>
   <input id="q" type="search" enterkeyhint="search" placeholder="가맹점·상황·호텔명·카드명 (예: 골프, 파르나스, 쿠팡)" value="${esc(S.ui.q)}" oninput="onSearch(this.value)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button class="x" onclick="clearQ()">✕</button></div></div>
@@ -843,8 +893,8 @@ function t1(){
   <h3 style="margin-top:10px;color:var(--tx)">결제 예정 금액</h3>
   <div class="chips" style="margin-bottom:8px">${[[300000,'30만'],[1000000,'100만'],[3000000,'300만'],[5000000,'500만'],[10000000,'1,000만']].map(a=>`<button class="chip" data-a="${a[0]}" onclick="setAmt(${a[0]})">${a[1]}</button>`).join('')}</div>
   <div style="position:relative"><input id="amt" class="in r" inputmode="numeric" value="${S.ui.amt?S.ui.amt.toLocaleString('ko-KR'):''}" oninput="onAmt(this.value)" onblur="this.value=S.ui.amt?S.ui.amt.toLocaleString('ko-KR'):''" onfocus="this.select()" placeholder="직접 입력" style="padding-right:30px"><span class="sub" style="position:absolute;right:11px;top:11px">원</span></div>
- </section>
- <div id="searchOut"></div><div id="recOut"></div><div id="goalOut"></div>`;
+ </section></div>
+ <div class="cr"><div id="searchOut"></div><div id="recOut"></div><div id="goalOut"></div></div></div>`;
 }
 function onSearch(v){S.ui.q=v;S.ui.qSit=null;save();paintRec()}
 function clearQ(){S.ui.q='';S.ui.qSit=null;const i=$('#q');if(i){i.value='';i.focus()}save();paintRec()}
@@ -1025,14 +1075,14 @@ function t2(){
  const cs=S.cards,onN=cs.filter(c=>status(c)==='on').length,fr=cs.filter(c=>c.noReq).length,off=cs.filter(c=>status(c)==='off').length,nr=cs.filter(near).length;
  const f=S.ui.flt;
  const list=cs.filter(c=>f==='all'||(f==='free'&&status(c)==='free')||(f==='on'&&status(c)==='on')||(f==='off'&&status(c)==='off')||(f==='near'&&near(c)));
- return `${rollNag()}${perfBoard()}${goalBox(true)}${txBlock()}
+ return `<div class="lay"><div class="cl">${rollNag()}${perfBoard()}${goalBox(true)}${txBlock()}</div><div class="cr">
  <section class="blk"><h2>이번 달 현황</h2>
   <div class="kpi"><div><b style="color:var(--grn)">${onN}</b><span>이번 달 혜택 ON (실적 충족)</span></div><div><b style="color:var(--teal)">${fr}</b><span>무실적 카드</span></div>
   <div><b style="color:var(--rose)">${off}</b><span>실적 미달 (OFF)</span></div><div><b style="color:var(--amber)">${nr}</b><span>한도 80% 이상 소진</span></div></div>
   <div class="sub" style="margin-bottom:8px">처음에는 모든 카드가 '지난달 실적 충족'으로 시작합니다. 실제와 다르면 아래 카드의 토글을 바꿔 주세요.</div>
   <button class="btn a" style="width:100%;padding:9px" onclick="rollModal()">🗓️ 월말 정산: 이번 달 실적 → 다음 달 이월 & 월간 한도 초기화</button></section>
  <div class="chips" style="margin-bottom:10px">${[['all','전체('+cs.length+')'],['free','무실적('+fr+')'],['on','이번 달 혜택 ON('+onN+')'],['off','실적 미달('+off+')'],['near','한도 임박('+nr+')']].map(x=>`<button class="chip ${f===x[0]?'on':''}" onclick="setFlt('${x[0]}')">${x[1]}</button>`).join('')}</div>
- ${logBlock()}${list.map(cm).join('')||'<div class="tip2">해당하는 카드가 없습니다.</div>'}`;
+ ${logBlock()}<div class="cmg">${list.map(cm).join('')||'<div class="tip2">해당하는 카드가 없습니다.</div>'}</div></div></div>`;
 }
 function perfBoard(){
  const nm=c=>esc(c.name.replace(/\s*\(.*\)/,'')),mon=+S.lastRoll.slice(5,7);
@@ -1222,14 +1272,14 @@ function t5(){
 function setSub(v){S.ui.sub=v;save();render()}
 function valetTab(){
  const ap=S.ui.air||'ICN';
- return `<section class="blk"><h2>✈️ 공항 발렛</h2>
+ return `<div class="lay stk"><div class="cl"><section class="blk"><h2>✈️ 공항 발렛</h2>
   <div class="chips" style="margin-bottom:6px">${AIRPORTS.map(a=>{const k=airOpts(a.id).filter(o=>o.m.ok&&o.rem>0).length;return `<button class="chip ${ap===a.id?'on':''}" onclick="S.ui.air='${a.id}';save();paintValet();document.querySelectorAll('#airChips .chip').forEach(x=>x.classList.toggle('on',x.dataset.a==='${a.id}'))" data-a="${a.id}">${a.l} <b class="num">${k}</b></button>`}).join('')}</div>
-  <div id="airOut"></div></section>
- <section class="blk"><h2>🏨 호텔 발렛 검색 <span class="sub">${HOTELS.length}곳</span></h2>
+  <div id="airOut"></div></section></div>
+ <div class="cr"><section class="blk"><h2>🏨 호텔 발렛 검색 <span class="sub">${HOTELS.length}곳</span></h2>
   <div class="search" style="margin-bottom:8px"><span>🔎</span><input id="hq" type="search" placeholder="호텔명 (파르나스, 신라, 포시즌스…)" value="${esc(S.ui.hq)}" oninput="S.ui.hq=this.value;save();paintValet()" autocomplete="off" autocorrect="off" spellcheck="false"></div>
   <div class="chips">${REG.map(r=>`<button class="chip ${S.ui.hv===r?'on':''}" onclick="S.ui.hv='${r}';save();render()">${r}</button>`).join('')}</div>
   <div class="tip2">호텔마다 쓸 수 있는 카드만 보여 줍니다. '이걸로' 표시는 실적을 채웠고 횟수가 남은 카드 중 공용 횟수를 가장 덜 쓰는 카드입니다. 쓴 뒤 ＋를 누르면 남은 횟수가 줄고, 다음 달 정산 때 자동으로 채워집니다.</div></section>
- <div id="valetOut"></div>`;
+ <div id="valetOut"></div></div></div>`;
 }
 function paintValet(){
  const ao=$('#airOut');if(ao)ao.innerHTML=airBlock(S.ui.air||'ICN');
