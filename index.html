@@ -174,6 +174,15 @@ details.calc .split,details.calc .inf{margin-top:4px}
 .pb{padding:6px 0 7px;border-bottom:1px solid #1a2755;cursor:pointer}.pb:last-of-type{border-bottom:0}
 .pb .pt{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}.pb .pn{min-width:0;font:600 var(--s) var(--f-body)}.pb .pr{white-space:nowrap}
 .pb .bar{height:5px}.bar.d.ok i{background:linear-gradient(90deg,#14b86a,var(--grn))}.pb .sub{margin-top:3px}
+.vg>summary{list-style:none;cursor:pointer}.vg>summary::-webkit-details-marker{display:none}
+.vg .vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.vg .vhn{font:700 var(--h3,15px)/1.3 var(--f-head);min-width:0}
+.vg .vxr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font:600 12px var(--f-body)}
+.vg .vs{font:700 12px var(--f-head);color:var(--teal);margin:8px 0 2px}
+.vi{border-top:1px solid #1a2755;padding:6px 0}.vi.used .vn{text-decoration:line-through;opacity:.6}
+.vi .vt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.vi .vn{font:600 13px/1.35 var(--f-body)}.vi .vr{white-space:nowrap}
+.vi .ck{display:flex;gap:7px;align-items:flex-start;min-width:0;cursor:pointer}.vi .ck input{margin-top:3px;width:17px;height:17px;flex:none;accent-color:var(--grn)}
+.vi .vb{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}.vi .sub{margin-top:2px}
+.in.sm{padding:4px 7px;font-size:13px;width:auto}select.in.sm{max-width:100%;margin-top:5px}
 .vc{border:1px solid var(--line);border-radius:12px;background:var(--s1);padding:9px 10px;margin-bottom:6px}
 .vc.used{opacity:.6}
 .vc.urgent{border-color:#ff4f7b88}
@@ -393,7 +402,7 @@ const CF_ITEMS=[
 ];
 const CF_RULES=[
  {p:['club1_upg','club1_1p1'],src:'명세',why:'CLUB1 일등석 좌석 승급과 동반자 비즈니스 1+1은 택1이라 동시에 못 씁니다.',fix:'장거리(A노선)는 일등석 승급, 동남아·일본·중국 2인 여행은 BeV IX 1+1로 나눠 쓰세요.'},
- {p:['amex_fhr','hd_voucher'],src:'명세',why:'Amex FHR 혜택과 현대카드 바우처는 같은 숙박에 함께 쓸 수 없습니다.',fix:'호텔은 FHR로 예약하고, 현대 바우처는 면세·상품 등 다른 곳에 쓰세요.'},
+ {p:['amex_fhr','hd_voucher'],src:'추정',why:'Amex FHR 예약에 현대카드 바우처를 함께 쓸 수 있는지 공식 확인이 안 됩니다. FHR은 전담센터 예약·카드 전액 결제가 조건입니다.',fix:'호텔은 FHR로 예약하고, 현대 바우처는 면세·상품 등 다른 곳에 쓰세요.'},
  {p:['bev9_1p1','bev9_hotel'],src:'명세',why:'BeV IX 항공 1+1과 호텔 할인은 같은 여정에 중복 적용이 안 됩니다.',fix:'항공은 1+1, 호텔은 다른 카드 혜택(FHR 등)으로 분리하세요.'},
  {p:['kal_50k','club1_1p1'],src:'추정 ⚠️',why:'CLUB1 1+1은 정상가 전담 데스크 발권 조건이라 5만원 할인권과 겹치지 않을 가능성이 큽니다.',fix:'할인권은 일반 직판 항공권에만 쓰세요. 약관을 확인하세요.'},
  {p:['kal_50k','bev9_1p1'],src:'추정 ⚠️',why:'BeV IX 1+1은 전담 데스크 발권이라 5만원 할인권과 겹치지 않을 가능성이 큽니다.',fix:'할인권은 한국어 앱 직판 결제에 단독으로 쓰세요. 약관을 확인하세요.'}
@@ -401,7 +410,7 @@ const CF_RULES=[
 
 /* ---------- 초기 카드 20종 ---------- */
 /* ---------- 카드 조건 2차 교정 (2026-12 공식 자료 대조) ---------- */
-const DATA_REV=3;
+const DATA_REV=4;
 const MON='monthly',ANN='annual';
 const CAP=(id,short,label,max,unit,rate,period,extra)=>Object.assign({id,short,label,max,used:0,unit,rate,period:period||MON},extra||{});
 const DEF2={
@@ -483,6 +492,7 @@ function migrateRev2(){
  const v9=S.vouchers.find(v=>v.id==='v09');if(v9&&!v9.used&&/10만 M포인트/.test(v9.name)){v9.verify=true;v9.tip='Ed.3는 바우처를 무료로 주는 게 아니라 적립한 M포인트를 1:1로 교환하는 방식으로 보입니다. 해당 없으면 삭제하세요.'}
  const v13=S.vouchers.find(v=>v.id==='v13');if(v13&&!v13.used&&/약 15만/.test(v13.name)){v13.name='연간 기프트 택1 (신세계상품권 15만 / 아시아나팩 / 호텔 식사권 / 여행 15만 할인)'}
  if(S.ui&&S.ui.sit==='delivery')S.ui.sit='online';
+ if((S.dataRev||1)<4)migrateRev4();
  S.dataRev=DATA_REV;
 }
 
@@ -628,6 +638,7 @@ function initVouchers(){
   V('v15','c19','연간 바우처',200000,'금액·만료일을 직접 확인해 수정하세요.','')
  ];
 }
+function initVouchers2(){const o=initVouchers().filter(v=>!VB[v.cardId]);o.forEach((v,i)=>{v.kind='v';v.ord=i;v.own=false});const f=[];Object.keys(VB).forEach(c=>f.push(...vbSeed(c)));return o.concat(f)}
 const SLOT3=[
  {id:'wine',n:'trendy WINE (고급 와인)',v:550000,d:'★☆☆☆☆',m:'예약 없이 전화 신청만. 100% 회수.'},
  {id:'hotel',n:'trendy HOTEL (특급호텔 멤버십)',v:850000,d:'★★☆☆☆',m:'파르나스·롯데·워커힐·조선 중 택1. 자주 가는 곳이면 유리.'},
@@ -638,7 +649,7 @@ const SLOT3=[
 /* ---------- 상태 ---------- */
 let S=null;
 function freshState(){
- return {ver:VER,cards:initCards(),vouchers:initVouchers(),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
+ return {ver:VER,cards:initCards(),vouchers:initVouchers2(),vx:{c04:{exp:'2027-08-31'}},mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
   ui:{tab:'rec',q:'',qSit:null,sit:'daily',amt:1000000,offOpen:false,flt:'all',vflt:'all',cf:['club1_upg','club1_1p1'],
       tr:{party:2,route:'B',seat:'prestige',air:'icn',nights:1},hv:'전체',hq:'',air:'ICN',sub:'valet',mq:'',vsub:'v',cflt:'un'}};
 }
@@ -1167,11 +1178,13 @@ function doRoll(){
   ms.forEach(([y,m])=>{
    if((c.annMonth||1)!==m)return;
    yr++;c.caps.forEach(p=>{if(p.period==='annual'){p.used=0;p.done=false;delete p.prevUsed}});
-   const exp=ymd(new Date(y+1,m-1,0));
-   S.vouchers.forEach(v=>{if(v.cardId===c.id&&v.yearly!==false){v.used=false;v.expiry=exp}});
    if(c.id==='c16'){S.slot2Done=false;S.slot3=null}
   });
  });
+ S.vx=S.vx||{};const tFirst=target+'-01';
+ S.cards.forEach(c=>{const x=S.vx[c.id];if(!x||!x.exp||x.exp>=tFirst)return;
+  let e=new Date(x.exp+'T00:00:00');while(ymd(e)<tFirst)e=new Date(e.getFullYear()+1,e.getMonth(),e.getDate());x.exp=ymd(e);yr++;
+  S.vouchers.forEach(v=>{if(v.cardId!==c.id||v.yearly===false)return;v.used=false;if(v.kind==='opt')v.pick=-1;if(v.kind==='cnt')v.n=0;v.own=false;v.expiry=''});});
  S.log=[];S.lastRoll=target;if(Array.isArray(S.tx)&&S.tx.length)txApply();save(true);closeSheet();render();
  toast('정산 완료'+(yr?` · 카드 ${yr}장의 연간 한도·바우처를 새 연도로 갱신`:'')+(gap>=2?' · 지난달 실적 토글을 확인하세요':''));
 }
@@ -1182,35 +1195,157 @@ function t3(){
  const u=S.vhint.filter(d=>dday(d)<=30&&dday(d)>=0).length;
  return `<div class="chips" style="margin-bottom:10px"><button class="chip ${S.ui.vsub!=='cp'?'on':''}" onclick="S.ui.vsub='v';save();render()">🎁 카드 바우처</button><button class="chip ${S.ui.vsub==='cp'?'on':''}" onclick="S.ui.vsub='cp';save();render()">🔐 쿠폰 금고${u?' · 임박 '+u:''}</button></div>`+(S.ui.vsub==='cp'?cpTab():t3v());
 }
-function t3v(){
- const f=S.ui.vflt;
- const all=S.vouchers.filter(v=>getCard(v.cardId));
- const fees=S.cards.reduce((a,c)=>a+c.fee,0);
- const used=all.filter(v=>v.used).reduce((a,v)=>a+vVal(v),0),un=all.filter(v=>!v.used).reduce((a,v)=>a+vVal(v),0);
- const list=all.filter(v=>f==='all'||(f==='un'&&!v.used)||(f==='urgent'&&!v.used&&dday(v.expiry)<=30)||(f==='done'&&v.used)).sort((a,b)=>(a.used-b.used)||String(a.expiry).localeCompare(String(b.expiry)));
- const roiCards=S.cards.filter(c=>c.fee>0&&all.some(v=>v.cardId===c.id));
- const sel=S.ui.cf,hits=CF_RULES.filter(r=>r.p.every(x=>sel.includes(x)));
- return `<section class="blk"><h2>🎁 바우처 금고 <span class="sub">${all.length}건</span></h2>
-  <div class="kpi"><div><b class="num" style="font-size:18px">${man(fees)}</b><span>총 연회비 (20종)</span></div><div><b class="num" style="font-size:18px;color:var(--grn)">${man(used)}</b><span>회수 완료 (${fees?(used/fees*100).toFixed(1):0}%)</span></div></div>
-  <div class="sub">미사용 바우처 총액 <b class="num" style="color:var(--amber)">${man(un)}</b> · 바우처 가치는 추정이 많아 ⚠️ 표시된 금액은 직접 수정하세요.</div>
-  <h3>카드별 연회비 회수율 (ROI)</h3>
-  ${roiCards.map(c=>{const u=all.filter(v=>v.cardId===c.id&&v.used).reduce((a,v)=>a+vVal(v),0),t=all.filter(v=>v.cardId===c.id).reduce((a,v)=>a+vVal(v),0),r=u/c.fee,tr=t/c.fee;
-   return `<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;gap:6px;font:600 12px var(--f-body)"><span style="min-width:0">${esc(c.name)}</span><span class="num">${(r*100).toFixed(0)}% <span class="sub">(전체 ${(tr*100).toFixed(0)}%)</span></span></div><div class="bar ${r>=1?'':(r>0?'w':'d')}"><i style="width:${clamp(r,0,1)*100}%"></i></div></div>`}).join('')}
- </section>
- <div class="chips" style="margin-bottom:8px">${[['all','전체'],['un','미사용'],['urgent','D-30 이내'],['done','사용완료']].map(x=>`<button class="chip ${f===x[0]?'on':''}" onclick="setVF('${x[0]}')">${x[1]}</button>`).join('')}<button class="btn sm p" onclick="editV('')">＋ 바우처 추가</button><button class="btn sm" onclick="icsExport()">📅 만료 알림</button></div>
- ${list.map(v=>{const c=getCard(v.cardId),d=dday(v.expiry);return `<div class="vc ${v.used?'used':''} ${!v.used&&d<=30?'urgent':''}">
-  <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start"><div style="min-width:0"><span class="bd ${v.used?'on':d<0?'off':d<=30?'off':'blue'}">${v.used?'회수완료':d<0?'만료 D+'+(-d):'D-'+d}</span> <span class="sub">${esc(c.name)}</span> ${v.verify?'<span class="bd warn">⚠️</span>':''}</div></div>
-  <div class="nm" style="margin-top:3px;${v.used?'text-decoration:line-through':''}">${esc(v.name)}</div>
-  <div class="tip">💡 ${esc(v.tip)}</div>
-  <div class="ctl"><input type="date" class="in" value="${esc(v.expiry)}" onchange="vDate('${v.id}',this.value)">
-   ${v.miles||v.points?`<span class="num"><b>${man(vVal(v))}</b> <span class="sub">(${(v.miles||v.points).toLocaleString('ko-KR')}${v.miles?'M':'P'})</span></span>`:`<input class="in val r" inputmode="numeric" value="${v.value.toLocaleString('ko-KR')}" onchange="vVal2('${v.id}',this.value)">`}
-   ${v.phone?`<button class="btn sm" onclick="copy('${v.phone}','전화번호 복사')">📞 ${v.phone}</button>`:''}
-   <button class="btn sm" onclick="editV('${v.id}')">수정</button><button class="btn sm ${v.used?'':'g'}" onclick="vUse('${v.id}')">${v.used?'↩ 취소':'✔ 사용 완료'}</button></div></div>`}).join('')||'<div class="tip2">해당하는 바우처가 없습니다.</div>'}
- <section class="blk" style="margin-top:12px"><h2>🚨 동시사용 불가 (충돌) 검사기</h2><div class="sub" style="margin-bottom:6px">같은 여정에 함께 쓰려는 혜택을 2개 이상 고르세요.</div>
-  <div class="chips">${CF_ITEMS.map(x=>`<button class="chip ${sel.includes(x[0])?'on':''}" onclick="cfTg('${x[0]}')">${sel.includes(x[0])?'✓ ':''}${x[1]}</button>`).join('')}</div>
-  ${sel.length<2?'<div class="tip2">2개 이상 선택하세요.</div>':hits.length?hits.map(r=>`<div class="alert"><b style="color:var(--rose)">🔴 동시 사용 불가</b> <span class="bd ${r.src==='명세'?'on':'warn'}">${r.src}</span><div style="margin:3px 0">${esc(r.why)}</div><div style="color:var(--grn);font-weight:600">💡 ${esc(r.fix)}</div></div>`).join(''):'<div class="okbox">🟢 선택한 혜택 사이에 알려진 충돌이 없습니다. (약관 확인은 필수)</div>'}</section>
- ${club1Block()}`;
+/* =================== 🎁 카드별 바우처·연간 혜택 (2026-12 재조사) ===================
+ k: v=1회용 쿠폰(한 장씩 체크) · opt=택1 옵션 · perk=이용할 때마다 받는 혜택(이용 기록) · cnt=횟수 혜택
+ 유효기간은 카드 단위(S.vx[카드].exp) — 쿠폰에 날짜를 따로 넣으면 그 쿠폰만 예외(own) */
+const VB={
+ c01:{basis:'카드 확정월 포함 12개월',cond:'발급 첫해 누적 400만원 · 2차년도부터 전년 3,600만원 이상 이용 시 연 1회',phone:'1577-6000',
+  rule:'권면 금액 이상 결제 1건당 1장만 쓰입니다. 현대카드 앱에서 「바우처 자동사용」을 켜 두면 결제할 때 자동으로 차감됩니다. 본인 카드 결제만 가능.',
+  items:[
+  ...[1,2,3].map(i=>({k:'v',n:'바우처Ⅰ 20만원권 '+'①②③'[i-1],v:200000,note:'트래블(국내 특급호텔·신라면세점·더현대트래블) · 쇼핑(메종 마르지엘라·뱅앤올룹슨·케이스티파이·올리브영 기프트카드 등)'})),
+  {k:'v',n:'바우처Ⅰ 10만원권',v:100000,note:'바우처Ⅰ 20만원권과 같은 사용처'},
+  ...[1,2,3].map(i=>({k:'v',n:'바우처Ⅱ 5만원권 '+'①②③'[i-1],v:50000,note:'쇼핑(한섬 편집샵·더한섬닷컴·무신사 엠프티·설화수·쌤소나이트) · 멤버십(네이버·코스트코)'})),
+  {k:'perk',n:'Fine Hotels + Resorts (FHR)',dv:250000,phone:'1660-3436',note:'숙박할 때마다: 2인 조식, $100 크레딧, 오후 4시 체크아웃, 정오 체크인·업그레이드(가능 시), Wi-Fi. 1박부터, 횟수 제한 없음(객실 3개까지). 전담센터 1660-3436으로 예약, 본인 카드로 전액 결제, 본인 투숙.'},
+  {k:'perk',n:'The Hotel Collection',dv:140000,note:'대상 호텔 연속 2박 이상 예약 시: $100 호텔 크레딧 + 객실 업그레이드(가능 시). 객실 3개까지.'},
+  {k:'cnt',n:'Be My Guest',max:3,unit:30000,note:'호텔·패밀리 레스토랑 6만원 이상 → 3만원, 호텔 델리 4만원 이상 → 2만원. 월 1회·연 3회, 본인만, 실물 카드 제시 후 요청.'},
+  {k:'cnt',n:'공항 리무진·철도 티켓',max:12,unit:15000,verify:1,note:'50만원 이상 본인 항공권(e티켓)을 탑승 1주일 안에 이 카드로 산 경우, 공항 출발 편도, 일 1회.'}
+ ]},
+ c04:{basis:'카드 발급월 기준 1년',cond:'연 1회 (제공 조건은 KB국민카드 확인)',phone:'1577-4300',exp:'2027-08-31',items:[
+  {k:'v',n:'동반자 항공권 +1',v:800000,note:'본인 항공권 발권 시 동반 1인 대한항공 왕복(이코노미·비즈니스). 국내·일본·중국·동남아 직항. 세금·유류할증료 별도. 국제선 1899-3982'},
+  {k:'v',n:'해외 좌석 승급',v:1000000,note:'이코노미→비즈니스, 비즈니스→퍼스트. 국제선 1899-3982'},
+  {k:'v',n:'여행 쿠폰',v:500000,verify:1,note:'하나투어 해외여행·호텔 3인 이상 예약 시 1인 여행경비 100만원 한도 현장 할인'},
+  {k:'v',n:'공연·영화 ①',v:150000,note:'CGV 씨네드쉐프 동반 1인 무료 또는 인터파크 공연 동반자 15만원 한도'},
+  {k:'v',n:'공연·영화 ②',v:150000,note:'①과 같음'}
+ ]},
+ c11:{basis:'발급 확정월 포함 12개월',cond:'보너스 마일: 발급 첫해 누적 100만원 · 2차년도부터 전년 3,600만원 이상 (연회비 납부 다음 달 적립)',phone:'1588-7300',
+  rule:'할인 쿠폰은 대한항공 홈페이지·앱에서 원화로 순수 운임 5만원 이상 결제 시. 마일리지 항공권·공동운항·유아 운임 제외, 다른 쿠폰과 중복 불가. 2장을 보유하셨다면 카드마다 따로 나오니 개수를 확인해 주세요.',
+  items:[
+  {k:'v',n:'연간 보너스 3만 마일',miles:30000,note:'스카이패스로 자동 적립'},
+  ...[1,2,3,4].map(i=>({k:'v',n:'국제선 직판 5만원 할인 쿠폰 '+'①②③④'[i-1],v:50000}))
+ ]},
+ c13:{basis:'연회비 청구 기준 1년',cond:'발급 첫해 20만원 · 2차년도부터 전년 300만원 이상 (+ 신청 전 3개월 이용)',phone:'1566-8357',items:[
+  {k:'opt',n:'Gift Option 택1',opts:[['롯데백화점 상품권 15만원',150000],['특급호텔 브런치 1인 식사권 3매',300000],['준오헤어 15만원 이용권',150000],['LG전자 18만원 이용권',180000]],note:'VIP 컨시어지 1566-8357로 신청(호텔 브런치는 15일 전). 신청 기간이 지나면 소급 불가.'}
+ ]},
+ c18:{basis:'이용권 발행일로부터 1년 (신세계 교환권은 6개월)',cond:'발급 첫해 20만원 · 2차년도부터 전년 300만원 이상',phone:'1544-7000',items:[
+  {k:'opt',n:'Gift Option 택1',opts:[['신세계 상품권 모바일 교환권 9만원',90000],['패밀리 레스토랑 이용권 11만원',110000],['LG전자 이용권 12만원',120000],['호텔 통합 이용권 11만원',110000],['마이신한포인트 7만점',70000]],note:'고객센터 1544-7000으로 신청, 취소·변경은 신청 당일만.'}
+ ]},
+ c10:{basis:'분기마다 (1~3월분은 4월 말 적립)',cond:'분기 중 일시불·할부 1,000만원 이상 이용 시 25,000포인트',phone:'1544-7000',
+  rule:'연간 기프트(바우처)는 없는 카드입니다.',items:[
+  {k:'cnt',n:'분기 보너스 25,000P',max:4,unit:25000,note:'분기 1,000만원 이상 이용한 분기마다 ＋ 하세요.'}
+ ]},
+ c17:{basis:'카드사 확인 필요',cond:'카드사 확인 필요',phone:'1588-8700',items:[
+  {k:'opt',n:'기프트 택1',verify:1,opts:[['신세계상품권 15만원',150000],['아시아나항공팩',150000],['호텔 식사권',150000],['삼성카드 여행 15만원 할인',150000]],note:'삼성카드 앱 → 혜택받기 → 내 카드 혜택 → THE 1 BIZ → 기프트옵션서비스'}
+ ]},
+ c05:{basis:'카드사 확인 필요',cond:'카드사 확인 필요',phone:'1566-1000',items:[
+  {k:'v',n:'연간 바우처 (최대 12만원 상당)',v:100000,verify:1,note:'구성·조건은 씨티카드 확인이 필요합니다.'}
+ ]}
+};
+const VB_KEEP=['c07','c16','c19'];/* 이번에 공식 자료를 못 찾은 카드: 기존 항목 유지(⚠️) */
+function vbSeed(cardId){
+ const d=VB[cardId];if(!d)return [];
+ return d.items.map((it,i)=>Object.assign({id:cardId+'_'+i,cardId,ord:i,used:false,yearly:true,verify:!!it.verify,tip:it.note||'',name:it.n,value:it.v||0,kind:it.k||'v'},
+  it.miles?{miles:it.miles}:{},it.opts?{opts:it.opts,pick:-1}:{},it.k==='cnt'?{max:it.max,unit:it.unit||0,n:0}:{},it.k==='perk'?{dv:it.dv||0,logs:[]}:{},it.phone?{phone:it.phone}:{}));
 }
+function migrateRev4(){
+ if(!Array.isArray(S.vouchers))S.vouchers=[];
+ S.vx=S.vx||{};
+ const old=S.vouchers,usedOld=id=>{const o=old.find(v=>v.id===id);return !!(o&&o.used)};
+ const keep=old.filter(v=>!VB[v.cardId]||String(v.id).startsWith('w'));
+ keep.forEach((v,i)=>{v.kind=v.kind||'v';if(v.ord==null)v.ord=String(v.id).startsWith('w')?100+i:i;if(v.expiry&&!/12-31$/.test(v.expiry)){v.own=true}else{v.own=false}});
+ const fresh=[];Object.keys(VB).forEach(cid=>fresh.push(...vbSeed(cid)));
+ const mark=(cid,f)=>fresh.filter(v=>v.cardId===cid&&f(v)).forEach(v=>v.used=true);
+ if(usedOld('v03'))mark('c01',v=>v.kind==='v');
+ if(usedOld('v06'))mark('c11',v=>v.miles);
+ [['v12','c13'],['v14','c18'],['v13','c17'],['v08','c05']].forEach(([o,c])=>{if(usedOld(o))mark(c,()=>true)});
+ S.vouchers=keep.concat(fresh);
+ Object.keys(VB).forEach(cid=>{S.vx[cid]=S.vx[cid]||{};if(VB[cid].exp&&!S.vx[cid].exp)S.vx[cid].exp=VB[cid].exp});
+}
+const vExp=v=>(v.own&&v.expiry)?v.expiry:((S.vx||{})[v.cardId]||{}).exp||'';
+const vKind=v=>v.kind||'v';
+function vWorth(v){/* 회수한 가치 */
+ const k=vKind(v);
+ if(k==='perk')return (v.logs||[]).reduce((a,l)=>a+(+l.v||0),0);
+ if(k==='cnt')return (+v.n||0)*(+v.unit||0);
+ if(k==='opt')return v.used&&v.pick>=0&&v.opts?v.opts[v.pick][1]:0;
+ return v.used?vVal(v):0;
+}
+function vLeft(v){/* 아직 안 쓴 가치 */
+ const k=vKind(v);
+ if(k==='perk')return 0;
+ if(k==='cnt')return Math.max(0,(+v.max||0)-(+v.n||0))*(+v.unit||0);
+ if(k==='opt')return v.used?0:(v.pick>=0&&v.opts?v.opts[v.pick][1]:Math.max(0,...(v.opts||[]).map(o=>o[1])));
+ return v.used?0:vVal(v);
+}
+function vbOpen(id,o){S.ui.vopen=S.ui.vopen||{};S.ui.vopen[id]=o;save()}
+function vbCardExp(id,val){S.vx=S.vx||{};S.vx[id]=Object.assign(S.vx[id]||{},{exp:val||''});save(true);render(true);toast(val?'카드 유효기간을 바꿨습니다':'유효기간을 지웠습니다')}
+function vItemExp(id,val){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(val){v.expiry=val;v.own=true}else{v.own=false;v.expiry=''}save(true);render(true)}
+function vPick(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.pick=+i;save(true);render(true)}
+function vCnt(id,d){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.n=clamp((+v.n||0)+d,0,+v.max||99);save(true);render(true)}
+function vLogSheet(id){
+ const v=S.vouchers.find(x=>x.id===id);if(!v)return;
+ openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${esc(v.name)} 이용 기록</h2><p class="sub">${esc(v.tip||'')}</p>
+  <div class="grid2"><div class="fld"><label class="f">이용일</label><input class="in" type="date" id="lg_d" value="${ymd(today())}"></div>
+  <div class="fld"><label class="f">받은 가치(원)</label><input class="in r" id="lg_v" inputmode="numeric" value="${(v.dv||0).toLocaleString('ko-KR')}"></div></div>
+  <div class="fld"><label class="f">메모 (호텔·박수 등)</label><input class="in" id="lg_m" placeholder="예: 포시즌스 서울 2박"></div>
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeSheet()">취소</button><button class="btn g" onclick="vLogAdd('${id}')">기록</button></div>
+  ${(v.logs||[]).length?`<h3>지난 기록</h3>${v.logs.slice().reverse().map((l,i)=>`<div class="row"><span>${esc(l.d)} ${esc(l.m||'')}</span><span class="num">${won(+l.v||0)} <button class="btn sm r" onclick="vLogDel('${id}',${v.logs.length-1-i})">삭제</button></span></div>`).join('')}`:''}`);
+}
+function vLogAdd(id){const v=S.vouchers.find(x=>x.id===id);if(!v)return;v.logs=v.logs||[];v.logs.push({d:$('#lg_d').value||ymd(today()),v:parseInt($('#lg_v').value.replace(/[^0-9]/g,''),10)||0,m:$('#lg_m').value.trim()});save(true);closeSheet();render(true);toast('이용 기록을 남겼습니다')}
+function vLogDel(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v||!v.logs)return;v.logs.splice(i,1);save(true);vLogSheet(id);render(true)}
+function vbGroup(c){
+ const items=S.vouchers.filter(v=>v.cardId===c.id).sort((a,b)=>(a.ord||0)-(b.ord||0));if(!items.length)return '';
+ const d=VB[c.id]||{},vx=(S.vx||{})[c.id]||{},cexp=vx.exp||'',dd=cexp?dday(cexp):null;
+ const got=items.reduce((a,v)=>a+vWorth(v),0),left=items.reduce((a,v)=>a+vLeft(v),0),fee=+c.fee||0,r=fee?got/fee:0;
+ const nLeft=items.filter(v=>(vKind(v)==='v'||vKind(v)==='opt')&&!v.used).length;
+ const open=S.ui.vopen&&S.ui.vopen[c.id]!=null?S.ui.vopen[c.id]:nLeft>0;
+ const nm=esc(c.name.replace(/\s*\(.*\)/,''));
+ const ddTxt=x=>x==null?'':x<0?`<span class="bd off">만료 D+${-x}</span>`:x<=30?`<span class="bd off">D-${x}</span>`:`<span class="bd blue">D-${x}</span>`;
+ let prevTip='';
+ const row=v=>{const showTip=v.tip&&v.tip!==prevTip;prevTip=v.tip||'';const k=vKind(v),own=v.own&&v.expiry,ve=vExp(v),vd=ve?dday(ve):null,ph=v.phone?`<button class="btn sm" onclick="copy('${v.phone}','전화번호 복사')">📞</button>`:'';
+  const warn=v.verify?' <span class="bd warn">⚠️ 확인</span>':'';
+  if(k==='perk'){const n=(v.logs||[]).length,s=vWorth(v);
+   return `<div class="vi"><div class="vt"><span class="vn">🔁 ${esc(v.name)}${warn}</span><span class="num vr">${n?`${n}회 · <b style="color:var(--grn)">${man(s)}</b>`:'<span class="sub">기록 없음</span>'}</span></div>
+    <div class="sub">${esc(v.tip||'')}</div><div class="vb">${ph}<button class="btn sm g" onclick="vLogSheet('${v.id}')">＋ 이용 기록</button></div></div>`}
+  if(k==='cnt'){const n=+v.n||0,m=+v.max||0;
+   return `<div class="vi"><div class="vt"><span class="vn">🔢 ${esc(v.name)}${warn}</span><span class="num vr"><b>${n}</b> / ${m}회 <span class="sub">남음 ${Math.max(0,m-n)}</span></span></div>
+    <div class="sub">${esc(v.tip||'')}</div><div class="vb">${ph}<button class="btn sm" onclick="vCnt('${v.id}',-1)">－</button><button class="btn sm g" onclick="vCnt('${v.id}',1)">＋ 썼음</button></div></div>`}
+  const val=k==='opt'?(v.pick>=0&&v.opts?v.opts[v.pick][1]:0):vVal(v);
+  return `<div class="vi ${v.used?'used':''}"><div class="vt"><label class="ck"><input type="checkbox" ${v.used?'checked':''} onchange="vUse('${v.id}')"><span class="vn">${k==='opt'?'🎁':'🎟'} ${esc(v.name)}${warn}</span></label>
+    <span class="num vr">${v.miles?`<b>${(v.miles).toLocaleString('ko-KR')}M</b> <span class="sub">(${man(vVal(v))})</span>`:val?`<b>${man(val)}</b>`:'<span class="sub">선택 전</span>'}</span></div>
+   ${k==='opt'?`<select class="in sm" onchange="vPick('${v.id}',this.value)"><option value="-1">— 무엇을 받았는지 고르세요 —</option>${(v.opts||[]).map((o,i)=>`<option value="${i}" ${v.pick===i?'selected':''}>${esc(o[0])} (${man(o[1])})</option>`).join('')}</select>`:''}
+   ${showTip?`<div class="sub">${esc(v.tip)}</div>`:''}
+   <div class="vb">${own?`<span class="sub">이 쿠폰만</span> <input type="date" class="in sm" value="${esc(v.expiry)}" onchange="vItemExp('${v.id}',this.value)"> ${ddTxt(vd)} <button class="btn sm" onclick="vItemExp('${v.id}','')">카드 날짜로</button>`:`<button class="btn sm" onclick="vItemExp('${v.id}','${cexp||ymd(today())}')">📅 날짜 따로</button>`}${ph}<button class="btn sm" onclick="editV('${v.id}')">수정</button></div></div>`};
+ const sec=(t,arr)=>(prevTip='',arr.length)?`<div class="vs">${t}</div>${arr.map(row).join('')}`:'';
+ return `<details class="blk vg" ${open?'open':''} ontoggle="vbOpen('${c.id}',this.open)"><summary><div class="vh"><span class="vhn">${nm}</span><span class="num sub">${nLeft?`남은 ${nLeft}장 · `:''}${man(left)} 남음</span></div>
+   <div class="bar ${r>=1?'':r>0?'w':'d'}" style="margin:5px 0 2px"><i style="width:${clamp(r,0,1)*100}%"></i></div>
+   <div class="sub">연회비 ${man(fee)} · 회수 <b style="color:var(--grn)">${man(got)}</b> (${(r*100).toFixed(0)}%)</div></summary>
+  <div class="vxr"><span>📅 유효기간</span><input type="date" class="in sm" value="${esc(cexp)}" onchange="vbCardExp('${c.id}',this.value)"> ${cexp?ddTxt(dd):'<span class="bd warn">날짜를 넣어 주세요</span>'}</div>
+  <div class="sub" style="margin:2px 0 6px">기준: ${esc(d.basis||'카드사 확인')}${d.cond?` · 조건: ${esc(d.cond)}`:''}${d.phone?` · ☎ ${esc(d.phone)}`:''}${VB_KEEP.includes(c.id)?' · <span class="bd warn">⚠️ 공식 자료로 다시 확인 못 함</span>':''}</div>
+  ${d.rule?`<div class="tip2" style="margin-bottom:6px">${esc(d.rule)}</div>`:''}
+  ${sec('🎟 바우처 · 쿠폰',items.filter(v=>['v','opt'].includes(vKind(v))))}
+  ${sec('🔁 이용할 때마다 받는 혜택',items.filter(v=>vKind(v)==='perk'))}
+  ${sec('🔢 횟수 혜택',items.filter(v=>vKind(v)==='cnt'))}
+  ${c.id==='c16'&&typeof club1Block==='function'?club1Block():''}
+  <div class="vb" style="margin-top:6px"><button class="btn sm" onclick="editV('','${c.id}')">＋ 쿠폰 추가</button></div></details>`;
+}
+function t3v(){
+ const all=S.vouchers.filter(v=>getCard(v.cardId));
+ const fees=S.cards.reduce((a,c)=>a+(+c.fee||0),0),got=all.reduce((a,v)=>a+vWorth(v),0),left=all.reduce((a,v)=>a+vLeft(v),0);
+ const urg=all.filter(v=>['v','opt'].includes(vKind(v))&&!v.used&&vExp(v)&&dday(vExp(v))<=45).sort((a,b)=>vExp(a).localeCompare(vExp(b)));
+ const noDate=S.cards.filter(c=>all.some(v=>v.cardId===c.id&&['v','opt'].includes(vKind(v))&&!v.used)&&!((S.vx||{})[c.id]||{}).exp);
+ const sel=S.ui.cf,hits=CF_RULES.filter(r=>r.p.every(x=>sel.includes(x)));
+ return `<section class="blk"><h2>🎁 바우처·연간 혜택</h2>
+  <div class="kpi"><div><b class="num" style="font-size:18px">${man(fees)}</b><span>총 연회비</span></div><div><b class="num" style="font-size:18px;color:var(--grn)">${man(got)}</b><span>회수 (${fees?(got/fees*100).toFixed(0):0}%)</span></div>
+  <div><b class="num" style="font-size:18px;color:var(--amber)">${man(left)}</b><span>아직 안 쓴 것</span></div><div><b class="num" style="font-size:18px;color:${urg.length?'var(--rose)':'var(--grn)'}">${urg.length}</b><span>45일 안 만료</span></div></div>
+  ${urg.length?`<h3>⏰ 곧 만료</h3>${urg.map(v=>{const c=getCard(v.cardId),x=dday(vExp(v));return `<div class="row"><span style="min-width:0">${esc(v.name)} <span class="sub">${esc(c.name.replace(/\s*\(.*\)/,''))}</span></span><span class="bd ${x<=30?'off':'blue'}">${x<0?'만료':'D-'+x}</span></div>`}).join('')}`:''}
+  ${noDate.length?`<div class="tip2" style="margin-top:6px">📅 유효기간을 아직 안 넣은 카드: ${noDate.map(c=>esc(c.name.replace(/\s*\(.*\)/,''))).join(', ')} — 각 카드 묶음에서 날짜를 한 번만 넣으면 그 카드 쿠폰 전체에 적용됩니다.</div>`:''}
+  <div class="sub" style="margin-top:6px">⚠️ 표시는 공식 자료로 다시 확인하지 못한 항목입니다. 카드사 앱의 '내 쿠폰' 화면을 보내 주시면 실제 보유분으로 맞춰 드립니다.</div></section>
+ ${S.cards.map(vbGroup).join('')}
+ <section class="blk"><h2>🚨 동시사용 불가 (충돌) 검사기</h2><div class="sub" style="margin-bottom:6px">같은 여정에 함께 쓰려는 혜택을 2개 이상 고르세요.</div>
+  <div class="chips">${CF_ITEMS.map(x=>`<button class="chip ${sel.includes(x[0])?'on':''}" onclick="cfTg('${x[0]}')">${sel.includes(x[0])?'✓ ':''}${x[1]}</button>`).join('')}</div>
+  ${sel.length<2?'<div class="tip2">2개 이상 선택하세요.</div>':hits.length?hits.map(r=>`<div class="alert"><b style="color:var(--rose)">🔴 동시 사용 불가</b> <span class="bd ${r.src==='명세'?'on':'warn'}">${r.src}</span><div style="margin:3px 0">${esc(r.why)}</div><div style="color:var(--grn);font-weight:600">💡 ${esc(r.fix)}</div></div>`).join(''):'<div class="tip2">✅ 알려진 충돌 규칙이 없습니다. (모든 조합을 보장하진 않으니 사용 전 카드사에 확인하세요)</div>'}</section>`;
+}
+
 function setVF(v){S.ui.vflt=v;save();render()}
 function cfTg(id){const a=S.ui.cf,i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);save();render(true)}
 function vUse(id){const v=S.vouchers.find(x=>x.id===id);v.used=!v.used;save();render(true)}
@@ -1532,7 +1667,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-04b';
+const APPV='2026-12-04c';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
@@ -1588,22 +1723,24 @@ function logBlock(){
 }
 
 /* =================== 바우처 추가·수정 =================== */
-function editV(id){
- const v=id?S.vouchers.find(x=>x.id===id):{id:'',cardId:S.cards[0]?S.cards[0].id:'',name:'',value:0,expiry:today().getFullYear()+'-12-31',tip:'',yearly:true};
+function editV(id,cid){
+ const v=id?S.vouchers.find(x=>x.id===id):{id:'',cardId:cid||(S.cards[0]?S.cards[0].id:''),name:'',value:0,expiry:'',own:false,tip:'',yearly:true};
  if(!v)return;
  openSheet(`<button class="btn sm xx" onclick="closeSheet()">닫기</button><h2>${id?'바우처 수정':'＋ 바우처 추가'}</h2>
  <div class="fld"><label class="f">카드</label><select class="in" id="w_card">${S.cards.map(c=>`<option value="${c.id}" ${c.id===v.cardId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
  <div class="fld"><label class="f">바우처 이름</label><input class="in" id="w_name" value="${esc(v.name)}"></div>
  <div class="grid2"><div class="fld"><label class="f">가치(원)</label><input class="in r" id="w_val" inputmode="numeric" value="${v.value||0}"></div>
- <div class="fld"><label class="f">만료일</label><input class="in" type="date" id="w_exp" value="${esc(v.expiry)}"></div></div>
+ <div class="fld"><label class="f">이 쿠폰만 만료일 (비우면 카드 유효기간)</label><input class="in" type="date" id="w_exp" value="${v.own?esc(v.expiry||''):''}"></div></div>
  <div class="fld"><label class="f">메모·사용 팁</label><input class="in" id="w_tip" value="${esc(v.tip||'')}"></div>
- <label class="sw ${v.yearly!==false?'on':''}" id="w_year" onclick="this.classList.toggle('on')"><i></i>매년 갱신 (연회비 청구월에 자동으로 미사용 처리)</label>
+ <label class="sw ${v.yearly!==false?'on':''}" id="w_year" onclick="this.classList.toggle('on')"><i></i>매년 갱신 (카드 유효기간이 지나면 자동으로 새로 받은 것으로 처리)</label>
  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px">${id?`<button class="btn r" onclick="if(this.dataset.c){delV('${id}')}else{this.dataset.c=1;this.textContent='한 번 더 누르면 삭제'}">삭제</button>`:''}<button class="btn" onclick="closeSheet()">취소</button><button class="btn g" onclick="saveV('${id}')">저장</button></div>`);
 }
 function saveV(id){
  const name=$('#w_name').value.trim();if(!name){toast('바우처 이름을 입력하세요',1);return}
- const v=id?S.vouchers.find(x=>x.id===id):{id:'w'+Date.now().toString(36),used:false,phone:''};
- Object.assign(v,{cardId:$('#w_card').value,name,value:parseInt($('#w_val').value.replace(/[^0-9]/g,''),10)||0,expiry:$('#w_exp').value||v.expiry||'',tip:$('#w_tip').value.trim(),yearly:$('#w_year').classList.contains('on'),verify:false});
+ const cid=$('#w_card').value,mx=Math.max(99,...S.vouchers.filter(x=>x.cardId===cid).map(x=>+x.ord||0));
+ const v=id?S.vouchers.find(x=>x.id===id):{id:'w'+Date.now().toString(36),used:false,phone:'',kind:'v',ord:mx+1};
+ const ex=$('#w_exp').value;
+ Object.assign(v,{cardId:cid,name,value:parseInt($('#w_val').value.replace(/[^0-9]/g,''),10)||0,expiry:ex||'',own:!!ex,tip:$('#w_tip').value.trim(),yearly:$('#w_year').classList.contains('on'),verify:false});
  if(v.miles)delete v.miles;if(v.points)delete v.points;
  if(!id)S.vouchers.push(v);save(true);closeSheet();render(true);toast('저장했습니다');
 }
@@ -1623,7 +1760,7 @@ async function saveFile(name,mime,text){
 }
 function icsExport(){
  const ev=[];
- S.vouchers.filter(v=>!v.used&&v.expiry&&dday(v.expiry)>=0&&getCard(v.cardId)).forEach(v=>ev.push(['바우처 만료: '+v.name+' ('+getCard(v.cardId).name+')',v.expiry,'v-'+v.id]));
+ S.vouchers.filter(v=>['v','opt'].includes(v.kind||'v')&&!v.used&&vExp(v)&&dday(vExp(v))>=0&&getCard(v.cardId)).forEach(v=>ev.push(['바우처 만료: '+v.name+' ('+getCard(v.cardId).name+')',vExp(v),'v-'+v.id]));
  if(vItems)vItems.filter(x=>!x.used&&x.expiry&&dday(x.expiry)>=0).forEach(x=>ev.push(['쿠폰 만료: '+x.name+(x.amount?' '+man(x.amount):''),x.expiry,'c-'+x.id]));
  if(!ev.length){toast('알림을 만들 미사용 항목이 없습니다',1);return}
  const z=s=>s.replace(/-/g,''),e2=s=>String(s).replace(/([\;,])/g,'\\$1').replace(/\n/g,' ');
