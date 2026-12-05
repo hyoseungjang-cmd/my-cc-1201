@@ -1451,8 +1451,8 @@ function vLeft(v){const k=vKind(v);
  if(k==='opt')return v.used?0:(v.pick>=0?optVal(v,v.pick):Math.max(0,...(v.opts||[]).map((o,i)=>optVal(v,i))));
  if(k==='cnt')return Math.max(0,(+v.max||0)-(+v.n||0))*(+v.unit||0);return 0}
 const vTodo=v=>(vKind(v)==='v'?vTk(v).filter(x=>!x).length:vKind(v)==='opt'&&!v.used?1:0);
-function vbOpen(id){S.ui.vopen=S.ui.vopen||{};S.ui.vopen[id]=!S.ui.vopen[id];save();render(true)}
-function vbGo(id){S.ui.vopen=S.ui.vopen||{};S.ui.vopen[id]=true;save();render(true);setTimeout(()=>{const e=document.getElementById('vc_'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function vbOpen(id){const o=S.ui.vop2=S.ui.vop2||{},on=!o[id];if(on&&innerWidth<760)Object.keys(o).forEach(k=>o[k]=false);o[id]=on;save();render(true);if(on)setTimeout(()=>{const e=document.getElementById('vc_'+id);if(e&&e.getBoundingClientRect().top<80)e.scrollIntoView({block:'start'})},30)}
+function vbGo(id){S.ui.vop2=S.ui.vop2||{};if(innerWidth<760)Object.keys(S.ui.vop2).forEach(k=>S.ui.vop2[k]=false);S.ui.vop2[id]=true;save();render(true);setTimeout(()=>{const e=document.getElementById('vc_'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 function vbCardExp(id,val){S.vx=S.vx||{};S.vx[id]=Object.assign(S.vx[id]||{},{exp:val||'',est:false});save(true);render(true);toast(val?'카드 유효기간을 바꿨습니다':'유효기간을 지웠습니다')}
 function vItemExp(id,val){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(val){v.expiry=val;v.own=true}else{v.own=false;v.expiry=''}save(true);render(true)}
 function vTick(id,i){const v=S.vouchers.find(x=>x.id===id);if(!v)return;if(!Array.isArray(v.ua)){v.used=!v.used}else{v.ua[i]=!v.ua[i];v.used=v.ua.every(Boolean)}save(true);render(true)}
@@ -1506,7 +1506,7 @@ function vbRow(v,cexp){
  return `<div class="vr2 info">${nm}</div>`;
 }
 function vbCard(c){
- const st=vbStat(c),d=VB[c.id]||{},open=!!(S.ui.vopen||{})[c.id];
+ const st=vbStat(c),d=VB[c.id]||{},open=!!(S.ui.vop2||{})[c.id];
  const ddB=st.dd==null?'':st.todo===0&&st.items.some(v=>['v','opt'].includes(vKind(v)))?'<span class="dd ok">완료</span>':`<span class="dd ${st.dd<=30?'r':''}">${st.dd<0?'만료':'D-'+st.dd}</span>`;
  const items=st.items.slice().sort((a,b)=>(a.ord||0)-(b.ord||0));
  const sec=(t,arr)=>arr.length?`<div class="sec">${t}</div>${arr.map(v=>vbRow(v,st.exp)).join('')}`:'';
@@ -1871,7 +1871,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-05a';
+const APPV='2026-12-05b';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
