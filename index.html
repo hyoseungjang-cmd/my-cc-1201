@@ -335,6 +335,21 @@ details.dt .in-b{padding:2px 10px 10px}
 .vcd .vbody>.blk{margin:8px 0 0;padding:8px;background:#0a1131}
 @media(min-width:760px){.vgrid{column-count:2;column-gap:8px}}
 @media(min-width:1100px){.vgrid{column-count:3}}
+/* ===== 메뉴를 오른쪽 띠로 (2026-12-12 원장: 워크스페이스와 한 몸) =====
+   넓은 화면(아이폰 Duo 펼침·태블릿)은 메뉴를 오른쪽 세로 띠에, 화면 높이 32%부터.
+   워크스페이스(ws.kacas.org) 안에서 열리면(html.emb) 맨 아래는 워크스페이스 [앱] 버튼 자리로 비움.
+   규칙: doctor-workspace project-files design/앱_한몸_규칙_v1.md */
+@media(min-width:760px){
+ body{padding-left:0;padding-right:max(84px,env(safe-area-inset-right))}
+ .tabbar{left:auto;right:0;width:max(84px,env(safe-area-inset-right));border-right:0;border-left:1px solid var(--line);
+   padding:max(10px,32vh) 6px max(10px,env(safe-area-inset-bottom)) 6px}
+ #toast{left:12px;right:96px}
+ .emb .tabbar{width:84px;padding-bottom:86px}
+ .emb body{padding-right:84px}
+}
+@media(max-width:759px){
+ .emb .tabbar{padding-right:76px}
+}
 </style>
 </head>
 <body>
@@ -358,6 +373,7 @@ details.dt .in-b{padding:2px 10px 10px}
 <div id="toast"></div>
 <input type="file" id="imp" accept="application/json,.json" class="hide" onchange="importJson(event)">
 
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
 <script>/* 안전장치: 본 스크립트가 못 뜨면 화면에 안내 + 새로 불러오기 버튼 */
 window.__cmErr=[];window.addEventListener('error',function(e){window.__cmErr.push((e&&e.message)||'오류')});
 window.addEventListener('load',function(){setTimeout(function(){if(typeof S!=='undefined')return;var d=document.createElement('div');
