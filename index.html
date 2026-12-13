@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* card.kacas.org 는 원장 워크스페이스(ws.kacas.org) 안에서만 보임. 다른 경로로 열면 빈 화면(제목도 없음) */
+(function(){if(location.hostname!=='card.kacas.org')return;var ok=false;try{if(window.self!==window.top){var a=location.ancestorOrigins;ok=a&&a.length?a[0]==='https://ws.kacas.org':/^https:\/\/(ws|card)\.kacas\.org\//.test(document.referrer)}}catch(e){}
+if(!ok){document.documentElement.innerHTML='<head><title>404</title><meta name="robots" content="noindex"></head><body style="background:#000"></body>';window.stop&&window.stop();throw new Error('404')}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060A18">
