@@ -403,7 +403,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- 상황(업종) ---------- */
 const SITS=[
- {id:'golf',l:'골프장',e:'⛳'},{id:'overseas',l:'해외 결제',e:'🌏'},{id:'kal',l:'항공·여행사',e:'🛫'},
+ {id:'golf',l:'골프장',e:'⛳'},{id:'overseas',l:'해외 결제',e:'🌏'},{id:'kaldirect',l:'대한항공 직판',e:'✈️'},{id:'kal',l:'항공사·여행사',e:'🛫'},
  {id:'hotel',l:'특급호텔',e:'🏨'},{id:'dutyfree',l:'면세점',e:'💎'},{id:'dining',l:'다이닝·와인',e:'🍷'},
  {id:'coffee',l:'카페',e:'☕'},{id:'shopping',l:'백화점·쇼핑',e:'🛍️'},{id:'fuel',l:'주유',e:'⛽'},
  {id:'biz',l:'사업경비·공과금',e:'🧾'},{id:'hospital',l:'병원',e:'🏥'},{id:'coupang',l:'쿠팡',e:'📦'},
@@ -413,7 +413,8 @@ const SIT=Object.fromEntries(SITS.map(s=>[s.id,s]));
 const KW={
  golf:['골프','골프장','cc','컨트리클럽','스크린골프','골프존','프로샵','그린피','해비치','더헤븐','나인브릿지','스카이72','레이크사이드','서원밸리','연습장'],
  overseas:['해외','해외결제','외화','외국','일본','미국','유럽','동남아','태국','싱가포르','홍콩','중국','베트남','현지','atm','도쿄','오사카','파리','런던','뉴욕','하와이','괌','직구'],
- kal:['항공','항공권','대한항공','아시아나','비행기','티켓','진에어','제주항공','공항','스카이패스','여행사','하나투어','모두투어','트립닷컴','여행'],
+ kaldirect:['대한항공','대한항공 직판','대한항공 홈페이지','대한항공 앱','코리안에어','koreanair','스카이패스','직판'],
+ kal:['항공','항공권','아시아나','비행기','티켓','진에어','제주항공','공항','여행사','하나투어','모두투어','트립닷컴','여행'],
  hotel:['호텔','특급호텔','숙박','리조트','조식','호캉스','파르나스','신라','롯데호텔','하얏트','힐튼','메리어트','포시즌스','조선','워커힐','시그니엘','쉐라톤','인터컨티넨탈','웨스틴','반얀트리','객실'],
  dutyfree:['면세','면세점','신라면세','롯데면세','신세계면세','기내면세','듀티프리'],
  dining:['다이닝','와인','레스토랑','식당','파인다이닝','오마카세','술','와인샵','이탈리안','한우','음식점','점심','저녁','식사','회식'],
@@ -503,7 +504,7 @@ const CF_RULES=[
 
 /* ---------- 초기 카드 20종 ---------- */
 /* ---------- 카드 조건 2차 교정 (2026-12 공식 자료 대조) ---------- */
-const DATA_REV=6;
+const DATA_REV=7;
 const MON='monthly',ANN='annual';
 const CAP=(id,short,label,max,unit,rate,period,extra)=>Object.assign({id,short,label,max,used:0,unit,rate,period:period||MON},extra||{});
 const DEF2={
@@ -586,6 +587,7 @@ function migrateRev2(){
  const v13=S.vouchers.find(v=>v.id==='v13');if(v13&&!v13.used&&/약 15만/.test(v13.name)){v13.name='연간 기프트 택1 (신세계상품권 15만 / 아시아나팩 / 호텔 식사권 / 여행 15만 할인)'}
  if(S.ui&&S.ui.sit==='delivery')S.ui.sit='online';
  if((S.dataRev||1)<6)migrateRev6();
+ if((S.dataRev||1)<7)cardFix7(S.cards);
  S.dataRev=DATA_REV;
 }
 
@@ -661,7 +663,7 @@ function initCards(){
    {id:'dom',period:'monthly',label:'국내 특급호텔·백화점·골프 3마일 (월 6,000마일 = 월 200만원)',max:6000,used:0,unit:'M',rate:0.003},
    {id:'ov3',period:'monthly',label:'해외 3마일 (월 6,000마일 = 월 200만원)',max:6000,used:0,unit:'M',rate:0.003}],
   valet:{limit:10,used:0,min:0,verify:true},
-  lounge:L('THE LOUNGE','연 10회 본인 무료',0,'동반자 유료','icn','전월 50만'),
+  lounge:L('THE LOUNGE','국내외 공항 라운지 횟수 제한 없이 본인 무료',0,'동반자 유료','icn','전월 50만'),
   deep:{bonus:'전년도 3,600만 실적 시 연 30,000 보너스 마일, 항공/면세 바우처 + 5만원 할인권',excl:'세금·공과금·상품권 등',caveat:'5만원 할인권은 1매당 1장. 국내 특급호텔·인천공항 발렛.'},
   kw:['더퍼스트','the first','대한항공','현대'],lastMet:true,thisMet:false,spend:0,memo:'',verify:false},
  {id:'c12',name:'KB국민 쿠팡 와우 카드',issuer:'KB국민카드',fee:20000,req:0,noReq:true,unit:'pct',
@@ -741,7 +743,7 @@ const SLOT3=[
 /* ---------- 상태 ---------- */
 let S=null;
 function freshState(){
- const cs=initCards();cardFix6(cs);
+ const cs=initCards();cardFix6(cs);cardFix7(cs);
  return {ver:VER,cards:cs,vouchers:initVouchers2(),vx:vbInitVx({}),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
   ui:{tab:'rec',q:'',qSit:null,sit:'daily',amt:1000000,offOpen:false,flt:'all',vflt:'all',cf:['club1_upg','club1_1p1'],
       tr:{party:2,route:'B',seat:'prestige',air:'icn',nights:1},hv:'전체',hq:'',air:'ICN',sub:'valet',mq:'',vsub:'v',cflt:'un'}};
@@ -1419,6 +1421,15 @@ const CARD_FIX6={c07:{fee:130000,bonus:'프리미엄 바우처 택1: 국내선 �
  c19:{fee:300000,issuer:'롯데카드',bonus:'Special Gift(Luxury·Hotel·DutyFree) 또는 항공 특전 택1 · 연 6천만 기프트카드 20만'},
  c04:{bonus:'동반자 항공권·해외 좌석 승급·하나투어 100만 할인·공연/영화 2장 (발급월 기준 1년)'},c05:{bonus:'통합 바우처 9종 택1(10~12만) · 연 5천만 1만 마일 / 1억 3만 마일'},
  c08:{bonus:'무료 바우처 없음 — M포인트를 10만원권으로 교환(연 100만P)'},c13:{bonus:'Gift Option 택1: 롯데 15만 / 호텔 브런치 3매 / 준오헤어 15만 / LG 18만'}};
+const CARD_FIX7={c01:{bonus:'바우처Ⅰ 20만×3·10만×1 + 바우처Ⅱ 5만×3 (발급 첫해 400만 / 2차년도부터 전년 3,600만), FHR·THC, 센츄리온 라운지'},
+ c11:{bonus:'연간 보너스 3만 마일(첫해 100만 / 전년 3,600만) + 대한항공 직판 국제선 5만원 할인 쿠폰 4장',caveat:'5마일은 대한항공 직판(홈페이지·앱·국내 지점, 원화 결제)만 — 여행사·다른 항공사는 국내 1마일, 해외 가맹점은 3마일. 직판이라도 외화·해외 지점 결제는 3마일. 국내 특급호텔·인천공항 발렛.'},
+ c16:{caveat:'전월실적 없음. 신청 후 옵션 변경 불가. 국내 특급호텔 무제한 발렛. 더블마일은 기본+추가 합산 연 10만 마일 한도.'}};
+function cardFix7(cards){(cards||[]).forEach(c=>{
+ if(c.sp&&c.sp.kal&&!c.sp.kaldirect)c.sp.kaldirect=JSON.parse(JSON.stringify(c.sp.kal));
+ if(c.id==='c11'&&c.sp){if(c.sp.kal&&(!Array.isArray(c.sp.kal)||c.sp.kal.length))c.sp.kal=[];}
+ if(c.id==='c11'&&c.lounge){c.lounge.self='국내외 공항 라운지 횟수 제한 없이 본인 무료'}
+ if(c.id==='c19')c.name=String(c.name).replace(/\s*\(NEW\)/,'');
+ const f=CARD_FIX7[c.id];if(f&&c.deep){if(f.bonus)c.deep.bonus=f.bonus;if(f.caveat)c.deep.caveat=f.caveat}})}
 function cardFix6(cards){(cards||[]).forEach(c=>{const f=CARD_FIX6[c.id];if(!f)return;if(f.fee!=null)c.fee=f.fee;if(f.issuer)c.issuer=f.issuer;if(f.bonus&&c.deep)c.deep.bonus=f.bonus})}
 const vbKey=s=>String(s||'').replace(/[①②③④⑤\s()]/g,'').replace(/[·.,]/g,'');
 function vbSeed(cid){
@@ -1596,7 +1607,7 @@ function t4(){
  const lc=S.cards.filter(c=>c.lounge&&isOn(c));
  const best=lc.slice().sort((a,b)=>b.lounge.free-a.lounge.free)[0];
  const freeN=best?Math.min(party,1+best.lounge.free):0,paid=Math.max(0,party-freeN);
- const kalTop=S.cards.map(c=>calc(c,'kal',3000000)).filter(e=>isOn(e.c)).sort((a,b)=>b.krw-a.krw).slice(0,3);
+ const kalTop=S.cards.map(c=>calc(c,'kaldirect',3000000)).filter(e=>isOn(e.c)).sort((a,b)=>b.krw-a.krw).slice(0,3);
  const ovTop=S.cards.map(c=>calc(c,'overseas',3000000)).filter(e=>isOn(e.c)).sort((a,b)=>b.krw-a.krw).slice(0,3);
  const c16=getCard('c16'),c04=getCard('c04'),c01=getCard('c01'),c07=getCard('c07');
  let air='';
@@ -1890,7 +1901,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-05b';
+const APPV='2026-12-16a';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
