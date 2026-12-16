@@ -504,7 +504,7 @@ const CF_RULES=[
 
 /* ---------- 초기 카드 20종 ---------- */
 /* ---------- 카드 조건 2차 교정 (2026-12 공식 자료 대조) ---------- */
-const DATA_REV=7;
+const DATA_REV=8;
 const MON='monthly',ANN='annual';
 const CAP=(id,short,label,max,unit,rate,period,extra)=>Object.assign({id,short,label,max,used:0,unit,rate,period:period||MON},extra||{});
 const DEF2={
@@ -587,7 +587,8 @@ function migrateRev2(){
  const v13=S.vouchers.find(v=>v.id==='v13');if(v13&&!v13.used&&/약 15만/.test(v13.name)){v13.name='연간 기프트 택1 (신세계상품권 15만 / 아시아나팩 / 호텔 식사권 / 여행 15만 할인)'}
  if(S.ui&&S.ui.sit==='delivery')S.ui.sit='online';
  if((S.dataRev||1)<6)migrateRev6();
- if((S.dataRev||1)<7)cardFix7(S.cards);
+ /* 기본값 표(applyDef2)가 다시 덮어쓰므로, 정정 사항은 매번 그 뒤에 다시 얹는다 (직접 고친 카드는 제외) */
+ {const ne=S.cards.filter(c=>!c.userEdited);cardFix6(ne);cardFix7(ne);cardFix8(ne)}
  S.dataRev=DATA_REV;
 }
 
@@ -743,7 +744,7 @@ const SLOT3=[
 /* ---------- 상태 ---------- */
 let S=null;
 function freshState(){
- const cs=initCards();cardFix6(cs);cardFix7(cs);
+ const cs=initCards();cardFix6(cs);cardFix7(cs);cardFix8(cs);
  return {ver:VER,cards:cs,vouchers:initVouchers2(),vx:vbInitVx({}),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
   ui:{tab:'rec',q:'',qSit:null,sit:'daily',amt:1000000,offOpen:false,flt:'all',vflt:'all',cf:['club1_upg','club1_1p1'],
       tr:{party:2,route:'B',seat:'prestige',air:'icn',nights:1},hv:'전체',hq:'',air:'ICN',sub:'valet',mq:'',vsub:'v',cflt:'un'}};
@@ -1150,6 +1151,7 @@ function paintRec(){
  }
  so.innerHTML=sh;const gb=$('#goalOut');if(gb)gb.innerHTML=goalBox(false);
  let h=`<section class="blk"><h2>${SIT[sit].e} ${SIT[sit].l} · 추천 순위 <span class="sub num">${man(amt)} · ${S.convert?'아시아나 ×0.82':'아시아나 1:1'} · 1마일 ${S.mile}원</span></h2>`;
+ if(sit==='overseas')h+=`<div class="tip2" style="margin:-2px 0 8px">💡 해외 가맹점이라도 <b>원화(KRW)로 결제하면</b> 현대카드(the First 등)는 국내 가맹점으로 보고 기본 적립만 됩니다. 결제창·단말기에서 꼭 <b>현지 통화</b>를 고르세요 — 원화결제 수수료도 피합니다.</div>`;
  if(!amt)h+='<div class="tip2">결제 예정 금액을 입력하면 한도 스필오버까지 계산합니다.</div>';
  h+=on.length?on.map((e,i)=>rankCard(e,i+1,false)).join(''):'<div class="alert">혜택 ON 카드가 없습니다. 실적·한도 탭에서 지난달 실적을 확인하세요.</div>';
  h+='</section>';
@@ -1430,6 +1432,15 @@ function cardFix7(cards){(cards||[]).forEach(c=>{
  if(c.id==='c11'&&c.lounge){c.lounge.self='국내외 공항 라운지 횟수 제한 없이 본인 무료'}
  if(c.id==='c19')c.name=String(c.name).replace(/\s*\(NEW\)/,'');
  const f=CARD_FIX7[c.id];if(f&&c.deep){if(f.bonus)c.deep.bonus=f.bonus;if(f.caveat)c.deep.caveat=f.caveat}})}
+function cardFix8(cards){(cards||[]).forEach(c=>{
+ if(c.id==='c11'&&c.deep)c.deep.caveat='5마일은 대한항공 직판(홈페이지·앱·국내 지점, 원화 결제)만 — 직판이라도 외화·해외 지점 결제는 3마일. 해외 가맹점(온라인몰 포함)은 외화로 결제할 때만 3마일, 원화로 결제하면 국내 가맹점으로 보고 1마일. 네이버페이 등 간편결제도 국내 1마일. 여행사·다른 항공사는 1마일. 국내 특급호텔·인천공항 발렛.';
+ if(c.id==='c20'){c.unit='pct';c.pv=1;c.ptName='하나머니';c.noReq=true;c.req=0;c.verify=false;c.pvVerify=false;
+  c.base=[{pct:1,note:'국내외 1% 무제한 (하나Pay 1.3%, 간편결제 1%)'}];
+  c.sp={overseas:[{pct:2,cap:'tl_ov'}],kal:[{pct:2,cap:'tl_tr'}],kaldirect:[{pct:2,cap:'tl_tr'}],dutyfree:[{pct:2,cap:'tl_tr'}]};
+  c.caps=[{id:'tl_ov',period:'monthly',label:'해외 3% (월 5만 하나머니 = 해외 결제 약 167만원)',max:33333,used:0,unit:'원',rate:0.02},
+   {id:'tl_tr',period:'monthly',label:'항공·면세·여행 3% 통합 (월 5만 하나머니 = 결제 약 167만원)',max:33333,used:0,unit:'원',rate:0.02}];
+  c.deep=Object.assign(c.deep||{},{bonus:'일본 특화: 돈키호테·유니클로 등 합산 10만원 이상 1만원 캐시백(2027.4.14까지, 신용결제)',excl:'외화 하나머니 결제분·무이자할부',
+   caveat:'적립은 신용결제로 설정했을 때만(전월실적 없음): 국내외 1%, 해외 가맹점 3%(월 5만 하나머니), 항공·면세·여행(하나투어·아고다·익스피디아·호텔스닷컴) 3%(통합 월 5만), 하나Pay 1.3%. 외화 하나머니로 결제하면 적립은 없고 해외결제 수수료가 면제됩니다.'})}})}
 function cardFix6(cards){(cards||[]).forEach(c=>{const f=CARD_FIX6[c.id];if(!f)return;if(f.fee!=null)c.fee=f.fee;if(f.issuer)c.issuer=f.issuer;if(f.bonus&&c.deep)c.deep.bonus=f.bonus})}
 const vbKey=s=>String(s||'').replace(/[①②③④⑤\s()]/g,'').replace(/[·.,]/g,'');
 function vbSeed(cid){
@@ -1901,7 +1912,7 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-16a';
+const APPV='2026-12-16b';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
