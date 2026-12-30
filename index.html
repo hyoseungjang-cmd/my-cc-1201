@@ -406,7 +406,7 @@ const SITS=[
  {id:'golf',l:'골프장',e:'⛳'},{id:'overseas',l:'해외 결제',e:'🌏'},{id:'kaldirect',l:'대한항공 직판',e:'✈️'},{id:'kal',l:'항공사·여행사',e:'🛫'},
  {id:'hotel',l:'특급호텔',e:'🏨'},{id:'dutyfree',l:'면세점',e:'💎'},{id:'dining',l:'다이닝·와인',e:'🍷'},
  {id:'coffee',l:'카페',e:'☕'},{id:'shopping',l:'백화점·쇼핑',e:'🛍️'},{id:'fuel',l:'주유',e:'⛽'},
- {id:'biz',l:'사업경비·공과금',e:'🧾'},{id:'hospital',l:'병원',e:'🏥'},{id:'coupang',l:'쿠팡',e:'📦'},
+ {id:'biz',l:'사업경비·공과금',e:'🧾'},{id:'telecom',l:'통신·렌탈·보안',e:'📶'},{id:'hospital',l:'병원',e:'🏥'},{id:'coupang',l:'쿠팡',e:'📦'},
  {id:'baemin',l:'배민',e:'🛵'},{id:'online',l:'기타 온라인',e:'🖥️'},{id:'daily',l:'일상 일반',e:'💳'}
 ];
 const SIT=Object.fromEntries(SITS.map(s=>[s.id,s]));
@@ -421,7 +421,8 @@ const KW={
  coffee:['카페','커피','스타벅스','커피빈','던킨','뚜레쥬르','파리바게뜨','베이커리'],
  shopping:['백화점','쇼핑','명품','롯데백화점','신세계','현대백화점','갤러리아','아울렛','뷰티','올리브영','화장품','마트','이마트','쇼핑몰'],
  fuel:['주유','주유소','기름','충전','전기차','sk에너지','gs칼텍스','현대오일뱅크','s-oil','에쓰오일','세차','주차','정비'],
- biz:['사업경비','공과금','통신','4대보험','통신비','관리비','세금','부가세','사무실','임대료','사업','보험료','인터넷','핸드폰','경비'],
+ biz:['사업경비','공과금','4대보험','건강보험','국민연금','고용보험','산재보험','전기요금','도시가스','관리비','세금','부가세','사무실','임대료','사업','보험료','경비'],
+ telecom:['통신','통신비','휴대폰','핸드폰','인터넷','skt','kt','lg유플러스','알뜰폰','렌탈','정수기','코웨이','보안','에스원','세콤','방역','세스코'],
  hospital:['병원','의원','치과','약국','피부과','진료','검진','클리닉'],
  coupang:['쿠팡','쿠팡이츠','로켓','로켓배송','와우'],
  baemin:['배민','배달의민족','b마트','비마트'],
@@ -504,7 +505,7 @@ const CF_RULES=[
 
 /* ---------- 초기 카드 20종 ---------- */
 /* ---------- 카드 조건 2차 교정 (2026-12 공식 자료 대조) ---------- */
-const DATA_REV=8;
+const DATA_REV=9;
 const MON='monthly',ANN='annual';
 const CAP=(id,short,label,max,unit,rate,period,extra)=>Object.assign({id,short,label,max,used:0,unit,rate,period:period||MON},extra||{});
 const DEF2={
@@ -523,7 +524,15 @@ const DEF2={
   base:[{tier:{basis:'week',steps:[[5000000,1],[10000000,2],[1e15,2.3]],per:1500,cap:30000,over:0}}],sp:{},caps:[],
   deep:{bonus:'연 50만원 바우처(호텔·골프·상품권 택1), 동남아·일본·중국 비즈니스 동반자 1+1, LoungeKey 본인+동반 3인',excl:'무이자할부·국세·상품권 등',
    caveat:'적립은 "쓴 금액"이 아니라 토~금 한 주에 납부한 금액 기준. 500만까지 1,500원당 1마일, 500~1,000만 2마일, 1,000만 초과 2.3마일, 월 3만 마일 한도(초과분 적립 없음). 결제일에 한 번에 납부하세요 — 부분 선결제로 쪼개면 낮은 구간만 반복됩니다. 앱은 한 달 청구액을 한 번에 납부한다고 보고 계산합니다.'}},
- c06:{base:[{pct:0.5}],sp:{biz:[{pct:1}],fuel:[{pct:1}]},caps:[],verify:true},
+ /* 실적 조건은 3% 혜택에만 있음. 월 한도가 지난달 이용액에 따라 달라 caps.steps 로 둔다 */
+ c06:{fee:30000,req:0,noReq:true,unit:'pct',pv:1,verify:true,vendorBase:true,
+  base:[{pct:0.5}],
+  sp:{biz:[{pct:1,cap:'bz',only:'4대보험·전기·도시가스'}],online:[{pct:1,cap:'bz',only:'G마켓·옥션·11번가 등 대상 쇼핑몰'}],coupang:[{pct:1,cap:'bz'}],overseas:{replace:[{pct:1.5,cap:'bz'}]},
+   fuel:[{pct:2.5,cap:'op',last:500000}],telecom:[{pct:2.5,cap:'op',last:500000,only:'정기결제'}]},
+  caps:[CAP('bz','4대보험·쇼핑·해외','1.5% 할인 통합 (4대보험·전기·도시가스·온라인쇼핑·할인점·해외)',300000,'원',0.015),
+        CAP('op','주유·통신','3% 할인 통합 (주유·통신·렌탈·보안·방역, 지난달 50만↑ 월 1만원 / 100만↑ 월 2만원)',10000,'원',0.03,MON,{steps:[[500000,10000],[1000000,20000]]})],
+  deep:{bonus:'부가세 환급 편의지원',excl:'국세·지방세, 임대료, 상품권·선불카드, 대중교통·택시, 등록금, 무이자할부 (4대보험·전기·도시가스는 할인되고 실적에도 포함)',
+   caveat:'1.5%는 실적 조건 없음, 합쳐서 월 30만원까지: 4대보험·전기·도시가스, 온라인쇼핑(쿠팡·G마켓·옥션·11번가), 할인점(이마트·트레이더스·롯데마트·홈플러스 매장), 배민상회, 해외. 3%는 지난달 50만원 이상이면 월 1만원, 100만원 이상이면 월 2만원까지: 주유·전기차 충전, 통신·인터넷·렌탈·보안·방역(정기결제). 그 밖의 국내는 0.5%, 한도 없음. ⚠️ 확인 필요: 한도를 넘은 금액에 0.5%가 붙는지. 삼성카드 1588-8700'}},
  c07:{fee:130000,req:0,noReq:true,unit:'kal_mile',verify:false,pv:1,
   base:[{tier:{basis:'month',steps:[[2000000,1],[4000000,1.5],[8000000,2],[1e15,3]],per:1500,cap:20000,over:1}}],sp:{},caps:[],
   lounge:{prog:'전 세계 공항 라운지',self:'본인 무료 (전월 50만 이상)',free:0,fee:'동반자 유료',scope:'global',req:'전월 50만'},
@@ -571,6 +580,11 @@ const DEF2={
  c20:{base:[{pct:0}],sp:{overseas:[{pct:1}]},caps:[]},
  c05:{base:[{units:1,per:1000}],sp:{},caps:[]}
 };
+/* 지난달 이용액에 따라 월 한도가 달라지는 한도(steps). 지난달 금액을 모르면 가장 낮은 한도로 본다 */
+function capSteps(c){(c.caps||[]).forEach(p=>{if(!Array.isArray(p.steps)||!p.steps.length)return;let m=p.steps[0][1];
+ if(c.lastSpend!=null)p.steps.forEach(([need,max])=>{if(c.lastSpend>=need)m=max});p.max=m;if(p.used>m)p.used=m})}
+/* 통신·렌탈·보안은 사업경비에서 갈라져 나온 항목: 따로 정한 게 없으면 사업경비 규칙을 그대로 쓴다 */
+function spTelecom(c){if(c.sp&&c.sp.biz!==undefined&&c.sp.telecom===undefined)c.sp.telecom=JSON.parse(JSON.stringify(c.sp.biz))}
 function applyDef2(c){
  const d=DEF2[c.id];if(!d)return c;
  const oldCaps=c.caps||[],oldLounge=c.lounge;
@@ -588,7 +602,7 @@ function migrateRev2(){
  if(S.ui&&S.ui.sit==='delivery')S.ui.sit='online';
  if((S.dataRev||1)<6)migrateRev6();
  /* 기본값 표(applyDef2)가 다시 덮어쓰므로, 정정 사항은 매번 그 뒤에 다시 얹는다 (직접 고친 카드는 제외) */
- {const ne=S.cards.filter(c=>!c.userEdited);cardFix6(ne);cardFix7(ne);cardFix8(ne)}
+ {const ne=S.cards.filter(c=>!c.userEdited);cardFix6(ne);cardFix7(ne);cardFix8(ne);S.cards.forEach(c=>{spTelecom(c);capSteps(c)})}
  S.dataRev=DATA_REV;
 }
 
@@ -744,7 +758,7 @@ const SLOT3=[
 /* ---------- 상태 ---------- */
 let S=null;
 function freshState(){
- const cs=initCards();cardFix6(cs);cardFix7(cs);cardFix8(cs);
+ const cs=initCards();cardFix6(cs);cardFix7(cs);cardFix8(cs);cs.forEach(c=>{spTelecom(c);capSteps(c)});
  return {ver:VER,cards:cs,vouchers:initVouchers2(),vx:vbInitVx({}),mile:18,mr:11,convert:true,dataRev:DATA_REV,lastRoll:ym(today()),slot3:null,slot2Done:false,log:[],tx:[],txCov:{},vhint:[],vfail:{n:0,until:0},
   ui:{tab:'rec',q:'',qSit:null,sit:'daily',amt:1000000,offOpen:false,flt:'all',vflt:'all',cf:['club1_upg','club1_1p1'],
       tr:{party:2,route:'B',seat:'prestige',air:'icn',nights:1},hv:'전체',hq:'',air:'ICN',sub:'valet',mq:'',vsub:'v',cflt:'un'}};
@@ -769,6 +783,7 @@ function normCard(c){
  c.kw=c.kw||[];c.spend=+c.spend||0;c.memo=c.memo||'';c.lastMet=c.lastMet!==false;c.thisMet=!!c.thisMet;
  c.fee=+c.fee||0;c.req=+c.req||0;c.unit=c.unit||'pct';c.annMonth=clamp(+c.annMonth||0,0,12);normPv(c);
  c.caps.forEach(p=>{p.used=+p.used||0;p.max=+p.max||0;p.rate=+p.rate||0.01;p.period=p.period||'monthly'});
+ spTelecom(c);capSteps(c);
  return c;
 }
 function load(){
@@ -1248,7 +1263,7 @@ function capAdd(id,cid,w){const c=getCard(id),p=c&&c.caps.find(x=>x.id===cid);if
 function capReset(id,cid){const c=getCard(id),p=c&&c.caps.find(x=>x.id===cid);if(!p)return;p.used=0;p.done=false;delete p.prevUsed;save();render(true)}
 function capDone(id,cid){const c=getCard(id),p=c&&c.caps.find(x=>x.id===cid);if(!p||p.done)return;p.prevUsed=p.used;p.used=p.max;p.done=true;save();render(true);toast('한도 소진으로 표시했습니다')}
 function capUndo(id,cid){const c=getCard(id),p=c&&c.caps.find(x=>x.id===cid);if(!p)return;p.used=p.prevUsed||0;p.done=false;delete p.prevUsed;save();render(true)}
-function setLast(id,v){const c=getCard(id);if(!c)return;const t=String(v).replace(/[^0-9]/g,'');c.lastSpend=t===''?null:parseInt(t,10);save(true);render(true)}
+function setLast(id,v){const c=getCard(id);if(!c)return;const t=String(v).replace(/[^0-9]/g,'');c.lastSpend=t===''?null:parseInt(t,10);capSteps(c);save(true);render(true)}
 function monthsBetween(a,b){
  const pa=String(a).split('-').map(Number),pb=String(b).split('-').map(Number),out=[];let y=pa[0],m=pa[1];
  if(!y||!m)return out;
@@ -1269,7 +1284,7 @@ function doRoll(){
  S.cards.forEach(c=>{
   if(c.noReq){c.lastMet=true;c.thisMet=true}
   else{if(gap===1)c.lastMet=!!(c.thisMet||(c.req&&c.spend>=c.req));c.thisMet=false}
-  c.lastSpend=gap===1?c.spend:null;
+  c.lastSpend=gap===1?c.spend:null;capSteps(c);
   if(c.qb){if(gap===1)c.qSpend=(c.qSpend||0)+c.spend;if(ms.some(([y,m])=>m%3===1))c.qSpend=0}
   c.spend=0;c.tierDone=false;c.caps.forEach(p=>{if(p.period==='monthly'){p.used=0;p.done=false;delete p.prevUsed}});c.vused={};if(c.valet)c.valet.used=0;
   ms.forEach(([y,m])=>{
@@ -1746,12 +1761,13 @@ const TXF={x:'실적 제외',cx:'결제 취소',rf:'환불'};
 const prevYmOf=y=>{let [a,b]=y.split('-').map(Number);b--;if(!b){b=12;a--}return a+'-'+String(b).padStart(2,'0')};
 const ymKo=y=>{const [a,b]=y.split('-');return (+b)+'월'+(String(new Date().getFullYear())===a?'':` (${a})`)};
 function txNorm(){if(!Array.isArray(S.tx))S.tx=[];if(!S.txCov||typeof S.txCov!=='object')S.txCov={}}
-const txSid=t=>t.us||t.s||'daily';
-const txOut=t=>t.ux!=null?!!t.ux:!!t.x;
+const txSid=t=>t.us||(t.s==='biz'&&t.l==='통신'?'telecom':t.s)||'daily';
+/* BIZ iD BENEFIT 은 4대보험도 실적·할인 대상 */
+const txOut=t=>t.ux!=null?!!t.ux:!!t.x&&!(t.c==='c06'&&/건강보험|국민연금|근로복지/.test(t.m||''));
 /* 한 카드의 한 달을 처음부터 다시 계산 (한도 스필오버·구간·지난달 조건 반영) */
 function txSim(c,y,lastSpend,ann){
  CALC_REAL=true;try{
- const k=JSON.parse(JSON.stringify(c));k.lastSpend=lastSpend;k.spend=0;k.tierDone=false;
+ const k=JSON.parse(JSON.stringify(c));k.lastSpend=lastSpend;k.spend=0;k.tierDone=false;capSteps(k);
  k.caps.forEach(p=>{p.done=false;delete p.prevUsed;p.used=p.period==='monthly'?0:(ann[p.id]||0)});
  const list=S.tx.filter(t=>t.c===c.id&&t.d.slice(0,7)===y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.id<b.id?-1:1));
  const rows=[],by={};let krw=0,n=0,refund=0;
@@ -1760,7 +1776,7 @@ function txSim(c,y,lastSpend,ann){
   if(t.cx){rows.push({t,krw:0});continue}
   if(t.rf){k.spend=Math.max(0,k.spend-t.a);refund+=t.a;rows.push({t,krw:0});continue}
   if(!txOut(t)){
-   const r=calc(k,sid,t.a);e=r.krw;
+   const r=calc(k,k.vendorBase&&sid==='biz'&&t.b&&!t.us?'daily':sid,t.a);e=r.krw; /* 업체 대금은 사업경비 할인 대상이 아님 */
    r.capUses.forEach(u=>{const p=k.caps.find(x=>x.id===u.id);if(p){p.used=clamp(p.used+u.use,0,p.max);if(p.used>=p.max-0.5)p.done=true}});
    k.spend+=t.a;
   }
@@ -1788,7 +1804,7 @@ function txApply(){
  txNorm();const cur=S.lastRoll,prev=prevYmOf(cur),ch=[];
  S.cards.forEach(c=>{
   const was={spend:c.spend,last:c.lastSpend,lm:c.lastMet},R=txRun(c);if(!R)return;
-  if(R[prev]){c.lastSpend=R[prev].spend;if(!c.noReq&&c.req)c.lastMet=R[prev].spend>=c.req}
+  if(R[prev]){c.lastSpend=R[prev].spend;capSteps(c);if(!c.noReq&&c.req)c.lastMet=R[prev].spend>=c.req}
   if(R[cur]){const r=R[cur];c.spend=r.spend;if(!c.noReq&&c.req)c.thisMet=r.spend>=c.req;c.tierDone=false;
    c.caps.forEach(p=>{const q=r.caps.find(x=>x.id===p.id);if(!q)return;p.used=q.used;p.done=q.done;delete p.prevUsed})}
   else if(txCovers(cur,c.id)){c.spend=0;c.caps.forEach(p=>{if(p.period==='monthly'){p.used=0;p.done=false}})}
