@@ -1563,6 +1563,7 @@ function vbCard(c){
   ${(d.how||[]).length?`<div class="how"><b>받는 방법</b><ol>${d.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>${ph.length>1?`<div class="phs">${ph.slice(1).map(p=>`<a href="tel:${p[1].replace(/[^0-9]/g,'')}">📞 ${esc(p[0])} ${esc(p[1])}</a>`).join('')}</div>`:''}</div>`:''}
   <div class="cond">기준: ${esc(d.basis||'카드사 확인')}${d.cond?` · 조건: ${esc(d.cond)}`:''} · 연회비 ${man(st.fee)}</div>
   ${d.rule?`<div class="tip2" style="margin:4px 0">${esc(d.rule)}</div>`:''}
+  ${c.memo?`<div class="tip2" style="margin:4px 0">📝 ${esc(c.memo)}</div>`:''}
   ${sec('🎟 바우처 · 쿠폰 — 눌러서 사용 체크',items.filter(v=>['v','opt','chk'].includes(vKind(v))))}
   ${sec('🔁 쓸 때마다',items.filter(v=>vKind(v)==='perk'))}
   ${sec('🔢 횟수',items.filter(v=>vKind(v)==='cnt'))}
@@ -1912,7 +1913,18 @@ async function ibxOpen(blob){
  const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te(IBX_SALT),info:te(IBX_INFO)},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  let b=await dec(key,o);if(o.z)b=await gz(b,0);return JSON.parse(td(b));
 }
-const APPV='2026-12-16b';
+/* 자동 수신: 카드 메모·바우처 받음 표시. 개인 내용은 코드가 아니라 암호화된 수신함으로만 온다.
+   {kind:'cardmaster-note',v:1,cards:[{id,memo}],vouchers:[{id,used,pick,once}]} — once:1 이면 새 주기가 와도 다시 '안 받음'으로 돌리지 않는다 */
+function noteIngest(p){
+ let add=0,dup=0;
+ (p.cards||[]).forEach(n=>{const c=getCard(n.id),m=String(n.memo||'').trim();if(!c||!m)return;const o=String(c.memo||'').trim();if(o.includes(m)){dup++;return}c.memo=o?o+' / '+m:m;add++});
+ (p.vouchers||[]).forEach(n=>{const v=S.vouchers.find(x=>x.id===n.id);if(!v)return;
+  if(n.used!=null){v.used=!!n.used;if(Array.isArray(v.ua))v.ua=v.ua.map(()=>!!n.used)}
+  if(n.pick!=null&&(v.opts||[])[n.pick])v.pick=n.pick;if(n.once)v.yearly=false;add++});
+ if(!add&&!dup)throw new Error('넣을 카드를 찾지 못했습니다');
+ save(true);return {note:1,add,dup};
+}
+const APPV='2026-12-31a';
 function ibxDiag(o){try{if(!SY.cred)return;syPut('diag',JSON.stringify(Object.assign({t:Date.now(),v:APPV,ua:navigator.userAgent.slice(0,120),roll:S.lastRoll,ntx:(S.tx||[]).length},o)),Date.now()).catch(()=>{})}catch(e){}}
 async function ibxPull(docs){
  const inn=(docs||[]).filter(([d,v])=>d.startsWith('in:')&&v>(SM.rv[d]||0));if(!inn.length||!S.ibx)return;
@@ -1922,7 +1934,7 @@ async function ibxPull(docs){
  for(const it of g.docs||[]){
   if(it.b==='-'){SM.rv[it.d]=it.v;continue}
   let stage='open',p=null;
-  try{p=await ibxOpen(it.b);stage='ingest';last=txIngest(p,'auto');stage='done'}
+  try{p=await ibxOpen(it.b);stage='ingest';last=p&&p.kind==='cardmaster-note'?noteIngest(p):txIngest(p,'auto');stage='done'}
   catch(e){console.error(e);
    SM.ibxTry=SM.ibxTry||{};const n=(SM.ibxTry[it.d]||0)+1;SM.ibxTry[it.d]=n;SM.ibxErr={t:Date.now(),doc:it.d,stage,msg:String(e&&e.message||e)};smSave();
    ibxDiag({ok:0,doc:it.d,stage,n,msg:String(e&&e.message||e).slice(0,300),stack:String(e&&e.stack||'').slice(0,600)});
@@ -1933,7 +1945,8 @@ async function ibxPull(docs){
   try{await syPut(it.d,'-',it.v+1)}catch(e){}
  }
  smSave();
- if(last){const show=()=>{const a=document.activeElement,typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');if(typing||$('#sheetbg').classList.contains('open')){setTimeout(show,1500);return}render(true);txResult(last)};show()}
+ if(last&&last.note){render(true);toast(`Claude가 보낸 메모를 넣었습니다 (${last.add}건)`)}
+ else if(last){const show=()=>{const a=document.activeElement,typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');if(typing||$('#sheetbg').classList.contains('open')){setTimeout(show,1500);return}render(true);txResult(last)};show()}
 }
 
 /* =================== 결제 기록 =================== */
